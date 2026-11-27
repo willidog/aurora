@@ -1,0 +1,105 @@
+{
+  "app": "Aurora",
+  "greeting": "Hi, how are you today?",
+  "streakLabel": "Days of progress",
+  "streakEmpty": "Your first day starts whenever you choose.",
+  "missionTitle": "Today's mission",
+  "mission": "Walk for 20 minutes and stretch afterwards.",
+  "urgeButton": "I need a moment",
+  "nav": {
+    "home": "Home",
+    "log": "Log",
+    "calendar": "Calendar",
+    "achievements": "Achievements"
+  },
+  "mascotAlt": "Tochi, your kitten companion, sitting and smiling",
+  "dash": {
+    "loading": "Loading…",
+    "error": "Your private space could not be opened on this device.",
+    "startTitle": "Start whenever you like",
+    "startDate": "Start date",
+    "startBtn": "Start",
+    "total": "Total days of progress",
+    "best": "Best streak",
+    "next": "{n} days to go until {m}",
+    "milestoneAll": "You passed 100 days. Great work.",
+    "logCta": "Log today"
+  },
+  "log": {
+    "title": "Log",
+    "needStart": "First choose your start date on Home.",
+    "dateLabel": "Date",
+    "statusLabel": "How was the day?",
+    "okOpt": "I made it today",
+    "slipOpt": "Today wasn't possible",
+    "noteLabel": "Note (optional)",
+    "notePlaceholder": "How did you feel today?",
+    "save": "Save",
+    "savedOk": "Saved. One more day on your path.",
+    "savedSlip": "Saved. Today wasn't possible, tomorrow is another chance. Your days of progress are still yours.",
+    "errors": {
+      "future": "Pick a day that isn't in the future.",
+      "beforeStart": "That date is before your start.",
+      "invalid": "That date isn't valid."
+    }
+  },
+  "calendar": {
+    "title": "Calendar",
+    "empty": "Once you choose your start date, your days will show up here.",
+    "prev": "Previous month",
+    "next": "Next month",
+    "weekdays": [
+      "M",
+      "T",
+      "W",
+      "T",
+      "F",
+      "S",
+      "S"
+    ],
+    "legendOk": "Day of progress",
+    "legendSlip": "Hard day",
+    "legendToday": "Today, not marked yet",
+    "noNote": "No note for this day."
+  },
+  "stages": [
+    "Tochi the kitten",
+    "Tochi with a scarf",
+    "Tochi with a flower",
+    "Tochi the star"
+  ],
+  "achievements": {
+    "title": "Achievements",
+    "empty": "Once you choose your start date, your medals will appear here.",
+    "stageHint": "Tochi grows with your days of progress. A slip never takes anything away.",
+    "count": "{n} of {t} medals",
+    "earned": "Earned",
+    "progress": "{v} of {g} so far",
+    "items": {
+      "first-day": {
+        "name": "First day",
+        "desc": "You completed your first day of progress."
+      },
+      "streak-7": {
+        "name": "One week",
+        "desc": "7 days in a row of progress."
+      },
+      "streak-30": {
+        "name": "One month",
+        "desc": "30 days in a row of progress."
+      },
+      "streak-100": {
+        "name": "One hundred days",
+        "desc": "100 days in a row of progress."
+      },
+      "comeback": {
+        "name": "Starting again",
+        "desc": "After a hard day, you have 3 days in a row."
+      },
+      "notes-5": {
+        "name": "Writing helps",
+        "desc": "You wrote 5 notes in your log."
+      }
+    }
+  }
+}

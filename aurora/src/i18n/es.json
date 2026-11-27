@@ -1,0 +1,319 @@
+{
+  "app": "Aurora",
+  "greeting": "Hola, ¿cómo vas hoy?",
+  "streakLabel": "Días de progreso",
+  "streakEmpty": "Tu primer día empieza cuando tú quieras.",
+  "missionTitle": "Misión de hoy",
+  "mission": "Camina 20 minutos y estírate al terminar.",
+  "urgeButton": "Necesito un momento",
+  "nav": {
+    "home": "Inicio",
+    "log": "Registro",
+    "calendar": "Calendario",
+    "achievements": "Logros",
+    "move": "Cuerpo",
+    "well": "Bienestar"
+  },
+  "mascotAlt": "Tochi, tu gatito compañero, sentado y sonriendo",
+  "dash": {
+    "loading": "Cargando…",
+    "error": "No se pudo abrir tu espacio privado en este dispositivo.",
+    "startTitle": "Empieza cuando quieras",
+    "startDate": "Fecha de inicio",
+    "startBtn": "Empezar",
+    "total": "Días de progreso en total",
+    "best": "Mejor racha",
+    "next": "Faltan {n} días para llegar a {m}",
+    "milestoneAll": "Superaste los 100 días. Gran trabajo.",
+    "logCta": "Registrar hoy",
+    "seeRoutine": "Ver la rutina"
+  },
+  "log": {
+    "title": "Registro",
+    "needStart": "Primero elige tu fecha de inicio en Inicio.",
+    "dateLabel": "Fecha",
+    "statusLabel": "¿Cómo fue el día?",
+    "okOpt": "Hoy lo logré",
+    "slipOpt": "Hoy no fue posible",
+    "noteLabel": "Nota (opcional)",
+    "notePlaceholder": "¿Cómo te sentiste hoy?",
+    "save": "Guardar",
+    "savedOk": "Guardado. Un día más en tu camino.",
+    "savedSlip": "Guardado. Hoy no fue posible, mañana es otra oportunidad. Tus días de progreso siguen contigo.",
+    "errors": {
+      "future": "Elige un día que no sea futuro.",
+      "beforeStart": "Esa fecha es anterior a tu inicio.",
+      "invalid": "Esa fecha no es válida."
+    }
+  },
+  "calendar": {
+    "title": "Calendario",
+    "empty": "Cuando elijas tu fecha de inicio, aquí verás tus días.",
+    "prev": "Mes anterior",
+    "next": "Mes siguiente",
+    "weekdays": [
+      "L",
+      "M",
+      "X",
+      "J",
+      "V",
+      "S",
+      "D"
+    ],
+    "legendOk": "Día de progreso",
+    "legendSlip": "Día difícil",
+    "legendToday": "Hoy, por marcar",
+    "noNote": "Sin nota para este día."
+  },
+  "stages": [
+    "Tochi cachorro",
+    "Tochi con bufanda",
+    "Tochi con flor",
+    "Tochi estrella"
+  ],
+  "achievements": {
+    "title": "Logros",
+    "empty": "Cuando elijas tu fecha de inicio, aquí aparecerán tus medallas.",
+    "stageHint": "Tochi crece con tus días de progreso. Un tropiezo nunca le quita nada.",
+    "count": "{n} de {t} medallas",
+    "earned": "Conseguida",
+    "progress": "Llevas {v} de {g}",
+    "items": {
+      "first-day": {
+        "name": "Primer día",
+        "desc": "Completaste tu primer día de progreso."
+      },
+      "streak-7": {
+        "name": "Una semana",
+        "desc": "7 días seguidos de progreso."
+      },
+      "streak-30": {
+        "name": "Un mes",
+        "desc": "30 días seguidos de progreso."
+      },
+      "streak-100": {
+        "name": "Cien días",
+        "desc": "100 días seguidos de progreso."
+      },
+      "comeback": {
+        "name": "Volver a empezar",
+        "desc": "Tras un día difícil, llevas 3 días seguidos."
+      },
+      "notes-5": {
+        "name": "Escribir ayuda",
+        "desc": "Escribiste 5 notas en tu registro."
+      }
+    }
+  },
+  "move": {
+    "title": "Cuerpo",
+    "intro": "Moverte bien es cuidar tu sueño, tu ánimo y tu energía. No se trata de cómo te ves.",
+    "done": "Hice mi movimiento de hoy",
+    "week": "Tu semana",
+    "todayTag": "Hoy",
+    "progression": "Para ir subiendo: cada semana añade solo una repetición o 5 minutos. Descansar también es parte del plan.",
+    "safetyTitle": "Con calma",
+    "safety": "Si algo duele (dolor, no solo cansancio), para. Si tienes una lesión o una condición médica, consúltalo antes con un adulto o un profesional.",
+    "days": [
+      {
+        "name": "Domingo",
+        "title": "Descanso",
+        "minutes": 10,
+        "blocks": [
+          {
+            "name": "Estiramiento suave",
+            "detail": "Cuello, hombros, espalda y piernas, 30 segundos en cada uno."
+          },
+          {
+            "name": "Descanso de verdad",
+            "detail": "Hoy tu cuerpo se recupera. Dormir bien también cuenta."
+          }
+        ]
+      },
+      {
+        "name": "Lunes",
+        "title": "Fuerza de piernas",
+        "minutes": 45,
+        "blocks": [
+          {
+            "name": "Calentamiento (5 min)",
+            "detail": "Círculos de cadera, marcha en el sitio y sentadillas lentas sin peso."
+          },
+          {
+            "name": "Sentadillas",
+            "detail": "3 series de 12."
+          },
+          {
+            "name": "Zancadas",
+            "detail": "3 series de 10 por pierna."
+          },
+          {
+            "name": "Puente de glúteos",
+            "detail": "3 series de 15."
+          },
+          {
+            "name": "Plancha",
+            "detail": "3 series de 30 a 40 segundos."
+          },
+          {
+            "name": "Vuelta a la calma (5 min)",
+            "detail": "Estiramientos de piernas y espalda."
+          }
+        ]
+      },
+      {
+        "name": "Martes",
+        "title": "Cardio suave y movilidad",
+        "minutes": 40,
+        "blocks": [
+          {
+            "name": "Calentamiento (5 min)",
+            "detail": "Caminata a paso normal."
+          },
+          {
+            "name": "Cardio (25 min)",
+            "detail": "Caminata rápida o trote suave, a un ritmo en el que puedas hablar."
+          },
+          {
+            "name": "Movilidad (10 min)",
+            "detail": "Gato-vaca, giros de columna y apertura de cadera."
+          }
+        ]
+      },
+      {
+        "name": "Miércoles",
+        "title": "Descanso activo",
+        "minutes": 25,
+        "blocks": [
+          {
+            "name": "Caminata tranquila (20 min)",
+            "detail": "Sin prisa y sin medir nada."
+          },
+          {
+            "name": "Estiramientos (5 min)",
+            "detail": "Lo que tu cuerpo te pida."
+          }
+        ]
+      },
+      {
+        "name": "Jueves",
+        "title": "Fuerza de brazos y abdomen",
+        "minutes": 45,
+        "blocks": [
+          {
+            "name": "Calentamiento (5 min)",
+            "detail": "Círculos de brazos y hombros, y gato-vaca."
+          },
+          {
+            "name": "Flexiones",
+            "detail": "3 series de 8 a 12. Apoya las rodillas si hace falta."
+          },
+          {
+            "name": "Remo con mochila",
+            "detail": "3 series de 12, con una mochila con peso."
+          },
+          {
+            "name": "Fondos en silla",
+            "detail": "3 series de 10."
+          },
+          {
+            "name": "Plancha lateral",
+            "detail": "3 series de 20 segundos por lado."
+          },
+          {
+            "name": "Vuelta a la calma (5 min)",
+            "detail": "Estiramientos de pecho, hombros y espalda."
+          }
+        ]
+      },
+      {
+        "name": "Viernes",
+        "title": "Cardio con intervalos suaves",
+        "minutes": 35,
+        "blocks": [
+          {
+            "name": "Calentamiento (5 min)",
+            "detail": "Caminata o trote muy suave."
+          },
+          {
+            "name": "Intervalos (18 min)",
+            "detail": "6 rondas: 1 minuto algo más rápido y 2 minutos fáciles."
+          },
+          {
+            "name": "Vuelta a la calma (10 min)",
+            "detail": "5 minutos caminando y 5 estirando."
+          }
+        ]
+      },
+      {
+        "name": "Sábado",
+        "title": "Actividad libre",
+        "minutes": 45,
+        "blocks": [
+          {
+            "name": "Elige lo que te guste",
+            "detail": "Deporte, bici, baile o senderismo. Con amigos o familia es aún mejor."
+          },
+          {
+            "name": "Entre 30 y 60 minutos",
+            "detail": "Sin competir ni medirte contra nadie."
+          }
+        ]
+      }
+    ]
+  },
+  "well": {
+    "title": "Bienestar",
+    "intro": "Esto es solo para ti y se guarda en este dispositivo.",
+    "moodLegend": "¿Cómo estás hoy?",
+    "energyLegend": "¿Cuánta energía tienes?",
+    "moodScale": [
+      "Muy mal",
+      "Mal",
+      "Normal",
+      "Bien",
+      "Muy bien"
+    ],
+    "energyScale": [
+      "Muy baja",
+      "Baja",
+      "Normal",
+      "Alta",
+      "Muy alta"
+    ],
+    "sleepLabel": "Horas que dormiste anoche",
+    "habitsTitle": "Pequeñas metas de hoy",
+    "habitNames": {
+      "water": "Beber agua",
+      "breathe": "Respirar con calma 5 minutos",
+      "read": "Leer un rato"
+    },
+    "chartTitle": "Tu ánimo esta semana",
+    "chartHint": "Los días suben y bajan, y eso es normal.",
+    "avg": "Promedio de la semana: {a} de 5",
+    "noData": "sin dato"
+  },
+  "calm": {
+    "title": "Un momento",
+    "intro": "Dos minutos de respiración lenta: inhala 4 segundos y exhala 6. Si te mareas, respira con normalidad.",
+    "start": "Empezar",
+    "stop": "Parar",
+    "inhale": "Inhala",
+    "exhale": "Exhala",
+    "left": "Quedan {t}",
+    "doneTitle": "Bien hecho",
+    "doneText": "Te tomaste un momento para ti. ¿Cómo te sientes ahora?",
+    "doneCta": "Anotar cómo me siento",
+    "missionTitle": "Si las ganas siguen",
+    "mission": "Levántate, bebe agua y camina 5 minutos o haz 10 sentadillas. Las ganas suben y bajan, y con el tiempo pasan.",
+    "phrases": [
+      "Un momento difícil no define tu camino.",
+      "Ya llegaste hasta aquí. Eso cuenta.",
+      "Respira. Solo tienes que pasar este rato.",
+      "Cuidarte hoy es una buena decisión.",
+      "Pedir ayuda también es de valientes."
+    ],
+    "helpTitle": "No tienes que poder con todo solo",
+    "help": "Si te sientes muy mal, habla con un adulto de confianza, con el orientador de tu centro o con un profesional de la salud."
+  }
+}
