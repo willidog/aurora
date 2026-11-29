@@ -1,0 +1,1445 @@
+From e3a80c921384a5ad73f7254dcbf12dfaf64d45ae Mon Sep 17 00:00:00 2001
+From: Aurora Dev <aurora-dev@example.invalid>
+Date: Sun, 29 Nov 2026 13:14:45 +0000
+Subject: [PATCH] Incremento 4: identidad visual Noche con aurora
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Tema oscuro: tokens semanticos, cielo estrellado, aurora, tarjetas luminosas, botones con gradiente
+- Contraste WCAG AA verificado por prueba (theme.test.ts) y variables sin definir vigiladas
+- Iconografia propia (11 iconos de linea), barra de 5 destinos y pagina Mas
+- Tochi rediseñado: 4 expresiones x 4 etapas, aura, colores propios; Medal a juego (SVG por codigo)
+- Companero: mensajes amables deterministas, reacciones, celebracion al subir de nivel
+- Fuente de titulos Zen Maru Gothic, icono de app y manifiesto nocturnos
+- Movimiento solo si prefers-reduced-motion lo permite
+- 67 pruebas nuevas (mutaciones comprobadas)
+---
+ aurora/README.md                           |  16 +-
+ aurora/public/icon.svg                     |  23 +-
+ aurora/public/manifest.webmanifest         |  13 +-
+ aurora/src/app/achievements/page.tsx       |   2 +-
+ aurora/src/app/calm/page.tsx               |   5 +
+ aurora/src/app/globals.css                 | 318 +++++++++++++--------
+ aurora/src/app/layout.tsx                  |   6 +-
+ aurora/src/app/more/page.tsx               |  30 ++
+ aurora/src/components/Dashboard.tsx        |  17 +-
+ aurora/src/components/Icon.tsx             |  26 ++
+ aurora/src/components/Mascot.tsx           | 156 +++++++---
+ aurora/src/components/Medal.tsx            |  17 +-
+ aurora/src/components/Nav.tsx              |  29 +-
+ aurora/src/components/identity.ui.test.tsx | 137 +++++++++
+ aurora/src/i18n/es.json                    |  64 ++++-
+ aurora/src/lib/companion.test.ts           |  64 +++++
+ aurora/src/lib/companion.ts                |  32 +++
+ aurora/src/lib/theme.test.ts               |  85 ++++++
+ aurora/src/lib/useLevelUp.ts               |  24 ++
+ 19 files changed, 876 insertions(+), 188 deletions(-)
+ create mode 100644 aurora/src/app/more/page.tsx
+ create mode 100644 aurora/src/components/Icon.tsx
+ create mode 100644 aurora/src/components/identity.ui.test.tsx
+ create mode 100644 aurora/src/lib/companion.test.ts
+ create mode 100644 aurora/src/lib/companion.ts
+ create mode 100644 aurora/src/lib/theme.test.ts
+ create mode 100644 aurora/src/lib/useLevelUp.ts
+
+diff --git a/aurora/README.md b/aurora/README.md
+index 27ccc17..ed7a7e2 100644
+--- a/aurora/README.md
++++ b/aurora/README.md
+@@ -1,6 +1,6 @@
+ # Aurora (etapas 1 a 5)
+ 
+-PWA de crecimiento personal. Esta etapa incluye: estructura base, tema (claro/oscuro),
++PWA de crecimiento personal. Esta etapa incluye: estructura base, tema oscuro "Noche con aurora",
+ mascota Tochi, maqueta del dashboard, manifest y Service Worker offline.
+ 
+ Etapa 2: lógica de rachas en `src/lib/streak.ts` y `src/lib/dates.ts`, con tests en `streak.test.ts`
+@@ -29,6 +29,20 @@ misiones diarias y semanales, tiempo en la racha en días/horas/minutos, e histo
+ voluntario** (`/streak`). Un día sin registrar sigue contando como progreso. Esquema de datos v2 con migración
+ automática desde la v1.
+ 
++Incremento 4: identidad visual "Noche con aurora". Tema oscuro (azul noche, violeta, lavanda, celeste), cielo
++estrellado y aurora de fondo, tarjetas luminosas, iconos propios, barra de 5 destinos + página "Más", y Tochi
++rediseñado con 4 expresiones (normal, contento, celebrando, tranquilo) y 4 etapas de evolución, todo en SVG
++dibujado por código. Tochi reacciona (celebra al subir de nivel, acompaña con calma tras un reinicio) y dice
++mensajes amables, elegidos por día. Icono de app y manifiesto renovados.
++
++## Identidad visual: cómo mantenerla
++- Los colores viven como variables en `:root` de `src/app/globals.css`. La prueba `src/lib/theme.test.ts` lee ese
++  archivo y falla si un par de colores deja de cumplir WCAG AA o si se usa una variable que no existe.
++- El movimiento (animaciones, cielo vivo) está solo dentro de `prefers-reduced-motion: no-preference`.
++- **Tochi vive solo en `src/components/Mascot.tsx`.** Para cambiarlo por ilustraciones definitivas basta con
++  mantener sus props (`label`, `size`, `stage` 0-3, `mood`); ninguna otra pantalla cambia. Las medallas, igual, en `Medal.tsx`.
++- Los mensajes del compañero están en `es.json` (`companion`). Una prueba vigila que ninguno culpabilice o compare.
++
+ ## Cómo funciona el XP
+ Se calcula siempre desde tus datos (no hay un contador guardado), así que **nunca baja**: ni por un tropiezo, ni por un
+ reinicio, ni por eliminar un hábito. Fuentes: 5 XP por cada día de progreso, 10 XP por cada misión diaria cumplida
+diff --git a/aurora/public/icon.svg b/aurora/public/icon.svg
+index 233e19e..9b89e1e 100644
+--- a/aurora/public/icon.svg
++++ b/aurora/public/icon.svg
+@@ -1,8 +1,19 @@
+ <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+-  <rect width="512" height="512" fill="#F4978E"/>
+-  <path d="M150 210 L170 110 L240 170 Z M362 210 L342 110 L272 170 Z" fill="#FFF6EC"/>
+-  <ellipse cx="256" cy="270" rx="130" ry="108" fill="#FFF6EC"/>
+-  <ellipse cx="212" cy="262" rx="14" ry="20" fill="#3B2A4A"/>
+-  <ellipse cx="300" cy="262" rx="14" ry="20" fill="#3B2A4A"/>
+-  <path d="M236 305 Q256 322 276 305" fill="none" stroke="#3B2A4A" stroke-width="8" stroke-linecap="round"/>
++  <defs>
++    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2552"/><stop offset="1" stop-color="#0A0F2C"/></linearGradient>
++    <radialGradient id="glow" cx="50%" cy="58%" r="50%"><stop offset="0" stop-color="#8B7BF2" stop-opacity=".75"/><stop offset=".65" stop-color="#5BC8E8" stop-opacity=".25"/><stop offset="1" stop-color="#5BC8E8" stop-opacity="0"/></radialGradient>
++  </defs>
++  <rect width="512" height="512" fill="url(#sky)"/>
++  <circle cx="256" cy="300" r="230" fill="url(#glow)"/>
++  <g fill="#FFFFFF"><circle cx="70" cy="80" r="3" opacity=".9"/><circle cx="150" cy="46" r="2" opacity=".7"/><circle cx="440" cy="110" r="3" opacity=".9"/><circle cx="395" cy="52" r="2" opacity=".7"/><circle cx="52" cy="230" r="2" opacity=".6"/><circle cx="470" cy="260" r="2.5" opacity=".7"/></g>
++  <path d="M410 70 Q410 100 440 100 Q410 100 410 130 Q410 100 380 100 Q410 100 410 70Z" fill="#FFD66B"/>
++  <path d="M142 238 L158 118 L252 186 Z M370 238 L354 118 L260 186 Z" fill="#A593F7" stroke="#2B2358" stroke-width="10" stroke-linejoin="round"/>
++  <path d="M166 214 L170 150 L222 188 Z M346 214 L342 150 L290 188 Z" fill="#F4B6DA"/>
++  <ellipse cx="256" cy="300" rx="160" ry="132" fill="#FFFCF7" stroke="#2B2358" stroke-width="10"/>
++  <path d="M242 190 A15 15 0 1 0 270 190 A11 11 0 1 1 242 190Z" fill="#A593F7"/>
++  <ellipse cx="200" cy="290" rx="19" ry="26" fill="#2B2358"/><ellipse cx="312" cy="290" rx="19" ry="26" fill="#2B2358"/>
++  <circle cx="207" cy="279" r="8" fill="#fff"/><circle cx="319" cy="279" r="8" fill="#fff"/>
++  <ellipse cx="156" cy="332" rx="24" ry="14" fill="#F6A9C9" opacity=".9"/><ellipse cx="356" cy="332" rx="24" ry="14" fill="#F6A9C9" opacity=".9"/>
++  <ellipse cx="256" cy="326" rx="10" ry="7" fill="#F4B6DA" stroke="#2B2358" stroke-width="4"/>
++  <path d="M256 333 L256 346 M256 346 Q238 366 220 350 M256 346 Q274 366 292 350" fill="none" stroke="#2B2358" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+ </svg>
+diff --git a/aurora/public/manifest.webmanifest b/aurora/public/manifest.webmanifest
+index 698ef86..f845334 100644
+--- a/aurora/public/manifest.webmanifest
++++ b/aurora/public/manifest.webmanifest
+@@ -4,7 +4,14 @@
+   "description": "Tu espacio personal para crecer, a tu ritmo.",
+   "start_url": "/",
+   "display": "standalone",
+-  "background_color": "#FFF6EC",
+-  "theme_color": "#F4978E",
+-  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
++  "background_color": "#0A0F2C",
++  "theme_color": "#0A0F2C",
++  "icons": [
++    {
++      "src": "/icon.svg",
++      "sizes": "any",
++      "type": "image/svg+xml",
++      "purpose": "any maskable"
++    }
++  ]
+ }
+diff --git a/aurora/src/app/achievements/page.tsx b/aurora/src/app/achievements/page.tsx
+index e0f25ad..f002138 100644
+--- a/aurora/src/app/achievements/page.tsx
++++ b/aurora/src/app/achievements/page.tsx
+@@ -21,7 +21,7 @@ export default function AchievementsPage() {
+       <h1>{t.achievements.title}</h1>
+ 
+       <section className="card tochi-card">
+-        <Mascot label={t.mascotAlt} size={120} stage={stage} />
++        <Mascot label={t.mascotAlt} size={120} stage={stage} mood={earnedCount > 0 ? "happy" : "idle"} />
+         <div>
+           <h2 style={{ fontSize: "1.1rem" }}>{t.stages[stage]}</h2>
+           <p className="muted">{t.achievements.stageHint}</p>
+diff --git a/aurora/src/app/calm/page.tsx b/aurora/src/app/calm/page.tsx
+index d9b5367..584767f 100644
+--- a/aurora/src/app/calm/page.tsx
++++ b/aurora/src/app/calm/page.tsx
+@@ -1,10 +1,14 @@
+ "use client";
+ import { useEffect, useRef, useState } from "react";
+ import Link from "next/link";
++import Mascot from "@/components/Mascot";
++import { useVault } from "@/lib/useVault";
++import { tochiStage } from "@/lib/achievements";
+ import { formatClock, IN_S, OUT_S, phaseAt, TOTAL_S } from "@/lib/breathing";
+ import t from "@/i18n/es.json";
+ 
+ export default function CalmPage() {
++  const { stats } = useVault();
+   const [running, setRunning] = useState(false);
+   const [done, setDone] = useState(false);
+   const [elapsed, setElapsed] = useState(0);
+@@ -35,6 +39,7 @@ export default function CalmPage() {
+   return (
+     <main className="shell">
+       <h1>{t.calm.title}</h1>
++      <div className="hero"><Mascot label={t.mascotAlt} size={120} stage={stats ? tochiStage(stats.total) : 0} mood="calm" /></div>
+       <p>{t.calm.intro}</p>
+ 
+       <div className="breath-wrap">
+diff --git a/aurora/src/app/globals.css b/aurora/src/app/globals.css
+index 4c291ba..75ef3c0 100644
+--- a/aurora/src/app/globals.css
++++ b/aurora/src/app/globals.css
+@@ -1,26 +1,40 @@
++/* AURORA — identidad visual "Noche con aurora" (Incremento 4).
++   Tema oscuro como experiencia principal. Todos los pares de color de texto/controles están verificados
++   contra WCAG AA por la prueba src/lib/theme.test.ts: si cambias un token, esa prueba te avisa. */
++
+ :root {
+-  --cream: #FFF6EC;
+-  --cream-white: #FFFDF9;
+-  --coral: #F4978E;
+-  --blush: #FBC9C4;
+-  --lavender: #CDB8F0;
+-  --sky: #BFE3F5;
+-  --ink: #3B2A4A;
+-  --ink-soft: #6B5A7A;
+-  --surface: #FFFFFF;
+-  --focus: #5B3FA8;
+-  --radius-lg: 28px;
+-  --radius-md: 16px;
+-}
++  color-scheme: dark;
+ 
+-:root[data-theme="dark"] {
+-  --cream: #231A2E; --surface: #2F2440; --ink: #FDEFE6; --ink-soft: #CDBFDC; --focus: #CDB8F0;
+-}
++  /* Noche */
++  --bg: #0A0F2C;
++  --bg-deep: #070B20;
++  --surface: #131B42;
++  --raised: #1B2552;
++  --field: #0C1233;
++
++  /* Texto y líneas */
++  --ink: #EDEFFF;
++  --ink-soft: #B3BBE8;
++  --line: #6E7BC4;                      /* bordes de controles (>= 3:1 sobre las tarjetas) */
++  --line-soft: rgba(183, 166, 255, .22); /* bordes decorativos */
+ 
+-@media (prefers-color-scheme: dark) {
+-  :root:not([data-theme="light"]) {
+-    --cream: #231A2E; --surface: #2F2440; --ink: #FDEFE6; --ink-soft: #CDBFDC; --focus: #CDB8F0;
+-  }
++  /* Aurora */
++  --violet: #B7A6FF;
++  --celeste: #7FD8F5;
++  --pink: #F4B6DA;
++  --mint: #8EE6C8;
++  --gold: #FFD66B;
++  --hl: #CFC6FF;      /* resaltado de selección (siempre con --on-accent encima) */
++  --on-accent: #0B1030;
++  --err: #FFB4AB;
++  --focus: #9FE6FF;
++
++  --aurora: linear-gradient(135deg, var(--violet), var(--celeste));
++  --glow: 0 0 24px rgba(127, 216, 245, .25);
++
++  --radius-lg: 24px;
++  --radius-md: 14px;
++  --ease: cubic-bezier(.2, .8, .2, 1);
+ }
+ 
+ * { box-sizing: border-box; }
+@@ -28,129 +42,170 @@ html { font-size: 112.5%; }
+ 
+ body {
+   margin: 0; min-height: 100dvh;
+-  background:
+-    radial-gradient(60% 40% at 85% 0%, var(--lavender) 0%, transparent 70%),
+-    radial-gradient(50% 35% at 0% 30%, var(--sky) 0%, transparent 70%),
+-    var(--cream);
+-  background-attachment: fixed;
++  background: var(--bg-deep);
+   color: var(--ink);
+   font-family: var(--font-body), system-ui, sans-serif;
+   line-height: 1.55;
++  -webkit-font-smoothing: antialiased;
+ }
+ 
+-h1, h2, h3 { font-family: var(--font-display), system-ui, sans-serif; line-height: 1.15; margin: 0; }
++/* Cielo: dos capas de estrellas y una aurora suave. Decorativo: no recibe clics ni lo lee un lector de pantalla. */
++body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
++body::before {
++  background:
++    radial-gradient(70% 45% at 15% 0%, rgba(111, 92, 230, .38), transparent 70%),
++    radial-gradient(55% 40% at 95% 8%, rgba(80, 200, 230, .22), transparent 70%),
++    radial-gradient(80% 35% at 50% 105%, rgba(150, 90, 220, .22), transparent 70%),
++    linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
++}
++body::after {
++  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Ccircle cx='163' cy='201' r='1.2' fill='%23E6E1FF' fill-opacity='0.60'/%3E%3Ccircle cx='305' cy='71' r='1.2' fill='%23E6E1FF' fill-opacity='0.70'/%3E%3Ccircle cx='283' cy='37' r='0.8' fill='%23FFFFFF' fill-opacity='0.65'/%3E%3Ccircle cx='317' cy='227' r='1.0' fill='%23E6E1FF' fill-opacity='0.88'/%3E%3Ccircle cx='234' cy='221' r='0.7' fill='%23FFFFFF' fill-opacity='0.81'/%3E%3Ccircle cx='26' cy='17' r='1.2' fill='%23CFEFFF' fill-opacity='0.37'/%3E%3Ccircle cx='167' cy='159' r='1.2' fill='%23CFEFFF' fill-opacity='0.48'/%3E%3Ccircle cx='108' cy='6' r='0.7' fill='%23CFEFFF' fill-opacity='0.50'/%3E%3Ccircle cx='355' cy='354' r='1.2' fill='%23CFEFFF' fill-opacity='0.49'/%3E%3Ccircle cx='271' cy='185' r='0.6' fill='%23CFEFFF' fill-opacity='0.77'/%3E%3Ccircle cx='145' cy='302' r='0.9' fill='%23FFFFFF' fill-opacity='0.82'/%3E%3Ccircle cx='4' cy='78' r='1.2' fill='%23E6E1FF' fill-opacity='0.56'/%3E%3Ccircle cx='254' cy='152' r='1.0' fill='%23FFFFFF' fill-opacity='0.78'/%3E%3Ccircle cx='99' cy='35' r='0.8' fill='%23E6E1FF' fill-opacity='0.77'/%3E%3Ccircle cx='46' cy='91' r='0.7' fill='%23FFFFFF' fill-opacity='0.61'/%3E%3Ccircle cx='175' cy='244' r='0.7' fill='%23CFEFFF' fill-opacity='0.45'/%3E%3Ccircle cx='262' cy='50' r='1.1' fill='%23FFFFFF' fill-opacity='0.57'/%3E%3Ccircle cx='352' cy='4' r='1.2' fill='%23CFEFFF' fill-opacity='0.52'/%3E%3Ccircle cx='315' cy='78' r='0.9' fill='%23CFEFFF' fill-opacity='0.70'/%3E%3Ccircle cx='39' cy='352' r='0.7' fill='%23E6E1FF' fill-opacity='0.36'/%3E%3Ccircle cx='219' cy='296' r='0.9' fill='%23FFFFFF' fill-opacity='0.40'/%3E%3Ccircle cx='209' cy='90' r='1.0' fill='%23E6E1FF' fill-opacity='0.69'/%3E%3Ccircle cx='49' cy='211' r='1.2' fill='%23FFFFFF' fill-opacity='0.83'/%3E%3Ccircle cx='68' cy='58' r='1.2' fill='%23CFEFFF' fill-opacity='0.49'/%3E%3Ccircle cx='71' cy='264' r='1.3' fill='%23FFFFFF' fill-opacity='0.73'/%3E%3Ccircle cx='141' cy='174' r='0.7' fill='%23FFFFFF' fill-opacity='0.41'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Ccircle cx='285' cy='181' r='1.5' fill='%23E6E1FF' fill-opacity='0.54'/%3E%3Ccircle cx='479' cy='205' r='0.9' fill='%23FFFFFF' fill-opacity='0.55'/%3E%3Ccircle cx='232' cy='119' r='1.1' fill='%23E6E1FF' fill-opacity='0.65'/%3E%3Ccircle cx='315' cy='219' r='1.4' fill='%23E6E1FF' fill-opacity='0.94'/%3E%3Ccircle cx='116' cy='405' r='1.4' fill='%23CFEFFF' fill-opacity='0.75'/%3E%3Ccircle cx='105' cy='349' r='1.1' fill='%23CFEFFF' fill-opacity='0.84'/%3E%3Ccircle cx='423' cy='495' r='1.2' fill='%23FFFFFF' fill-opacity='0.84'/%3E%3Ccircle cx='391' cy='305' r='1.4' fill='%23E6E1FF' fill-opacity='0.87'/%3E%3Ccircle cx='438' cy='462' r='1.4' fill='%23E6E1FF' fill-opacity='0.89'/%3E%3Ccircle cx='139' cy='357' r='1.5' fill='%23CFEFFF' fill-opacity='0.68'/%3E%3Ccircle cx='217' cy='340' r='1.2' fill='%23CFEFFF' fill-opacity='0.80'/%3E%3Ccircle cx='168' cy='452' r='1.4' fill='%23CFEFFF' fill-opacity='0.83'/%3E%3Ccircle cx='498' cy='109' r='1.1' fill='%23FFFFFF' fill-opacity='0.68'/%3E%3Ccircle cx='216' cy='285' r='1.2' fill='%23E6E1FF' fill-opacity='0.91'/%3E%3C/svg%3E");
++  background-size: 360px 360px, 520px 520px;
++  background-position: 0 0, 140px 90px;
++}
++
++h1, h2, h3 { font-family: var(--font-display), system-ui, sans-serif; line-height: 1.2; margin: 0; letter-spacing: .01em; }
++h1 { font-size: 1.7rem; }
++a { color: var(--celeste); text-underline-offset: 3px; }
+ :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 8px; }
++.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
++.muted { color: var(--ink-soft); margin: 4px 0 0; }
+ 
+-.shell { max-width: 480px; margin: 0 auto; padding: 24px 20px 120px; display: grid; gap: 20px; }
+-.hero { text-align: center; display: grid; justify-items: center; gap: 4px; }
++.shell { max-width: 480px; margin: 0 auto; padding: 24px 18px 128px; display: grid; gap: 18px; }
++.hero { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+ 
++/* ---- Tarjetas ---- */
+ .card {
+-  background: var(--surface); border: 2px solid var(--ink); border-radius: var(--radius-lg);
+-  padding: 20px; box-shadow: 4px 5px 0 var(--ink);
+-}
+-.streak-num { font-size: 3.4rem; font-family: var(--font-display); color: var(--coral); line-height: 1; margin: 4px 0 0; }
+-.muted { color: var(--ink-soft); margin: 4px 0 0; }
+-
+-.btn {
+-  min-height: 48px; padding: 12px 22px; border-radius: 999px; border: 2px solid var(--ink);
+-  background: var(--coral); color: #3B2A4A; font: 700 1rem var(--font-body), sans-serif; cursor: pointer;
++  position: relative; padding: 20px; border-radius: var(--radius-lg);
++  background: linear-gradient(180deg, rgba(27, 37, 82, .78), rgba(19, 27, 66, .82));
++  border: 1px solid var(--line-soft);
++  box-shadow: 0 10px 30px rgba(3, 6, 20, .45), inset 0 1px 0 rgba(255, 255, 255, .07);
+ }
+-.btn:hover { background: var(--blush); }
++@supports (backdrop-filter: blur(1px)) { .card { backdrop-filter: blur(10px); } }
+ 
+-.nav {
+-  position: fixed; inset: auto 0 0 0; display: flex; justify-content: center; gap: 4px;
+-  padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--surface);
+-  border-top: 2px solid var(--ink);
++.streak-num {
++  font-size: 3.6rem; font-family: var(--font-display); line-height: 1; margin: 4px 0 0; color: var(--violet);
+ }
+-.nav a {
+-  flex: 1; max-width: 110px; min-height: 48px; display: grid; place-items: center;
+-  text-decoration: none; color: var(--ink); font-weight: 700; font-size: .8rem; border-radius: var(--radius-md);
++@supports (background-clip: text) or (-webkit-background-clip: text) {
++  .streak-num { background: var(--aurora); -webkit-background-clip: text; background-clip: text; color: transparent; }
+ }
+-.nav a[aria-current="page"] { background: var(--blush); color: #3B2A4A; }
++@media (forced-colors: active) { .streak-num { background: none; color: CanvasText; } }
+ 
+-@media (prefers-reduced-motion: no-preference) {
+-  .tochi { animation: breathe 4s ease-in-out infinite; transform-origin: 50% 100%; }
+-  @keyframes breathe { 50% { transform: scale(1.025); } }
++/* ---- Botones ---- */
++.btn {
++  min-height: 48px; padding: 12px 24px; border-radius: 999px; border: 0;
++  background: var(--aurora); color: var(--on-accent); font: 700 1rem var(--font-body), sans-serif; cursor: pointer;
++  box-shadow: 0 6px 18px rgba(127, 216, 245, .18);
++  transition: transform .15s var(--ease), filter .15s, box-shadow .2s;
++}
++.btn:hover { filter: brightness(1.08); box-shadow: 0 8px 24px rgba(183, 166, 255, .32); }
++.btn:active { transform: translateY(1px) scale(.98); }
++.btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; filter: none; transform: none; }
++.btn.small { min-height: 44px; min-width: 44px; padding: 6px 14px; }
++.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
++.btn.ghost:hover { background: rgba(183, 166, 255, .12); }
++.btn.danger { background: var(--err); color: var(--on-accent); box-shadow: none; }
++.btn.urge {
++  display: block; text-align: center; text-decoration: none; color: var(--celeste);
++  background: rgba(127, 216, 245, .1); border: 1px solid var(--celeste); box-shadow: var(--glow);
+ }
+ 
+-/* ---- Etapa 3: formularios y calendario ---- */
+-:root { --mint: #BDE8CF; }
+-
++/* ---- Formularios ---- */
+ .field { display: grid; gap: 6px; font-weight: 700; margin: 12px 0; }
+-input[type="date"], textarea {
++input[type="date"], input[type="password"], input[type="text"], input[type="file"], input[type="number"], textarea {
+   width: 100%; padding: 12px 14px; font: 400 1rem var(--font-body), sans-serif; color: var(--ink);
+-  background: var(--cream); border: 2px solid var(--ink); border-radius: var(--radius-md);
++  background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-md);
+ }
+ textarea { resize: vertical; }
++::placeholder { color: var(--ink-soft); opacity: .8; }
+ 
+ .choices { border: 0; padding: 0; margin: 12px 0; display: grid; gap: 10px; }
+ .choices legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
+ .choice {
+   display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px; cursor: pointer;
+-  border: 2px solid var(--ink); border-radius: var(--radius-md); background: var(--cream); font-weight: 700;
++  border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--field); font-weight: 700;
++  transition: background .2s, transform .15s var(--ease);
+ }
+-.choice.on { background: var(--blush); color: #3B2A4A; }
+-.choice input { width: 20px; height: 20px; accent-color: var(--coral); }
++.choice:hover { transform: translateY(-1px); }
++.choice.on { background: var(--hl); color: var(--on-accent); border-color: var(--hl); }
++.choice input { width: 20px; height: 20px; accent-color: var(--violet); }
++.choice.on input { accent-color: #4B3BA8; }
+ 
+-.msg { margin: 14px 0 0; font-weight: 700; }
+-.msg.err { color: #B3261E; }
+-:root[data-theme="dark"] .msg.err { color: #FFB4AB; }
++.msg { margin: 14px 0 0; font-weight: 700; color: var(--mint); }
++.msg.err { color: var(--err); }
+ 
+ .stats { display: flex; gap: 24px; margin: 14px 0 0; }
+ .stats dt { font-size: .8rem; color: var(--ink-soft); }
+-.stats dd { margin: 0; font: 800 1.5rem var(--font-display), sans-serif; }
++.stats dd { margin: 0; font: 700 1.5rem var(--font-display), sans-serif; }
+ 
+-.btn.small { min-height: 44px; min-width: 44px; padding: 6px 14px; }
+-.btn:disabled { opacity: .5; cursor: not-allowed; }
++/* ---- Navegación inferior flotante ---- */
++.nav {
++  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom));
++  width: min(calc(100% - 24px), 456px); display: flex; gap: 2px; padding: 6px; z-index: 10;
++  background: rgba(10, 15, 44, .9); border: 1px solid var(--line-soft); border-radius: 26px;
++  box-shadow: 0 12px 34px rgba(3, 6, 20, .6);
++}
++@supports (backdrop-filter: blur(1px)) { .nav { backdrop-filter: blur(14px); } }
++.nav a {
++  flex: 1; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
++  text-decoration: none; color: var(--ink-soft); font-weight: 700; font-size: .68rem; border-radius: 20px;
++  transition: background .2s, color .2s;
++}
++.nav a svg { width: 22px; height: 22px; }
++.nav a:hover { color: var(--ink); }
++.nav a[aria-current="page"] { background: rgba(183, 166, 255, .2); color: var(--ink); }
++.nav a[aria-current="page"] svg { color: var(--violet); filter: drop-shadow(0 0 6px rgba(183, 166, 255, .7)); }
++
++/* ---- Menú "Más" ---- */
++.menu { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
++.menu a {
++  display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 12px 16px; text-decoration: none; color: var(--ink);
++  border: 1px solid var(--line-soft); border-radius: var(--radius-md); background: rgba(27, 37, 82, .6); font-weight: 700;
++  transition: background .2s, transform .15s var(--ease);
++}
++.menu a:hover { background: rgba(183, 166, 255, .14); transform: translateX(2px); }
++.menu svg { width: 24px; height: 24px; color: var(--violet); flex: none; }
++.menu small { display: block; font-weight: 400; color: var(--ink-soft); }
+ 
++/* ---- Calendario ---- */
+ .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+ .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+ .cal-wd { text-align: center; font-weight: 700; font-size: .8rem; color: var(--ink-soft); }
+ .cal-day {
+   aspect-ratio: 1; min-height: 44px; display: grid; place-items: center; align-content: center; gap: 0;
+-  border: 2px solid transparent; border-radius: 12px; background: var(--cream); color: var(--ink);
++  border: 1px solid transparent; border-radius: 12px; background: var(--field); color: var(--ink);
+   font: 700 .85rem var(--font-body), sans-serif; cursor: pointer; padding: 0;
+ }
+ .cal-day:disabled { opacity: .35; cursor: default; }
+-.cal-day.progress { background: var(--mint); color: #3B2A4A; }
+-.cal-day.slip { background: var(--blush); color: #3B2A4A; }
+-.cal-day.pending { border-style: dashed; border-color: var(--ink); }
+-.cal-day.is-today { border-color: var(--ink); }
++.cal-day.progress { background: var(--mint); color: var(--on-accent); }
++.cal-day.slip { background: var(--pink); color: var(--on-accent); }
++.cal-day.pending { border: 1px dashed var(--line); }
++.cal-day.is-today { border: 2px solid var(--celeste); }
+ .cal-day.sel { outline: 3px solid var(--focus); outline-offset: 2px; }
+ 
+ .legend { list-style: none; display: flex; flex-wrap: wrap; gap: 14px; padding: 0; margin: 16px 0 0; font-size: .85rem; }
+-.dot { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 8px; margin-right: 4px; color: #3B2A4A; font-weight: 800; }
+-.dot.progress { background: var(--mint); } .dot.slip { background: var(--blush); } .dot.pending { border: 2px dashed var(--ink); color: var(--ink); }
++.dot { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 8px; margin-right: 4px; color: var(--on-accent); font-weight: 800; }
++.dot.progress { background: var(--mint); } .dot.slip { background: var(--pink); }
++.dot.pending { border: 1px dashed var(--line); color: var(--ink); }
+ 
+-/* ---- Etapa 4: logros y evolución de Tochi ---- */
++/* ---- Logros y Tochi ---- */
+ .tochi-card { display: flex; align-items: center; gap: 16px; }
+ .medals { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+ .medal {
+   display: grid; justify-items: center; text-align: center; gap: 2px; padding: 16px 10px;
+-  background: var(--surface); border: 2px dashed var(--ink-soft); border-radius: var(--radius-lg);
++  background: rgba(19, 27, 66, .6); border: 1px dashed var(--line); border-radius: var(--radius-lg);
+ }
+-.medal.earned { border: 2px solid var(--ink); box-shadow: 3px 4px 0 var(--ink); }
++.medal.earned { border: 1px solid var(--violet); background: linear-gradient(180deg, rgba(183, 166, 255, .14), rgba(19, 27, 66, .7)); box-shadow: var(--glow); }
+ .medal .muted { font-size: .85rem; margin: 0; }
+ .medal-state { margin: 6px 0 0; font-weight: 800; font-size: .85rem; }
+ 
+-@media (prefers-reduced-motion: no-preference) {
+-  .pop { animation: pop .6s cubic-bezier(.2, 1.4, .4, 1) both; transform-origin: 50% 50%; }
+-  @keyframes pop { from { transform: scale(.4) rotate(-12deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+-  .twinkle { animation: twinkle 2.4s ease-in-out infinite; transform-origin: 100px 30px; }
+-  @keyframes twinkle { 50% { opacity: .65; } }
+-}
+-
+-/* ---- Etapa 5: cuerpo, bienestar y respiración ---- */
+-.nav a { font-size: .72rem; padding: 0 2px; }
+-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+-.btn.urge { display: block; text-align: center; text-decoration: none; background: var(--sky); }
+-
++/* ---- Cuerpo, bienestar y respiración ---- */
+ .blocks { padding-left: 20px; display: grid; gap: 10px; margin: 12px 0; }
+ .blocks li span { display: block; color: var(--ink-soft); }
+ .week { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; }
+ .week li { display: grid; grid-template-columns: 5.5rem 1fr auto; gap: 8px; padding: 8px 10px; border-radius: 12px; }
+-.week li.now { background: var(--blush); color: #3B2A4A; font-weight: 700; }
+-.week li.now .muted { color: #3B2A4A; }
++.week li.now { background: var(--hl); color: var(--on-accent); font-weight: 700; }
++.week li.now .muted { color: var(--on-accent); }
+ 
+ .scale { border: 0; padding: 0; margin: 0 0 14px; }
+ .scale legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
+@@ -159,50 +214,83 @@ textarea { resize: vertical; }
+ .scale-opt input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+ .scale-opt label {
+   display: grid; place-items: center; min-height: 56px; padding: 4px; text-align: center; cursor: pointer;
+-  font: 700 .72rem var(--font-body), sans-serif; border: 2px solid var(--ink); border-radius: 12px; background: var(--cream);
++  font: 700 .72rem var(--font-body), sans-serif; border: 1px solid var(--line); border-radius: 12px; background: var(--field);
++  transition: background .2s, transform .15s var(--ease);
+ }
+-.scale-opt input:checked + label { background: var(--blush); color: #3B2A4A; }
++.scale-opt input:checked + label { background: var(--hl); color: var(--on-accent); border-color: var(--hl); transform: translateY(-2px); }
+ .scale-opt input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; }
+ .habits { display: grid; gap: 10px; margin-top: 10px; }
+-.choice input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--coral); }
+ 
+ .bars { display: flex; align-items: flex-end; gap: 8px; height: 118px; margin: 12px 0 8px; }
+ .bar { flex: 1; height: 100%; display: grid; align-content: end; justify-items: center; gap: 4px; }
+-.bar i { display: block; width: 100%; background: var(--lavender); border: 2px solid var(--ink); border-radius: 8px 8px 4px 4px; }
+-.bar.empty i { height: 6px; background: transparent; border-style: dashed; }
++.bar i { display: block; width: 100%; background: var(--aurora); border-radius: 8px 8px 4px 4px; transition: height .5s var(--ease); }
++.bar.empty i { height: 6px; background: transparent; border: 1px dashed var(--line); }
+ .bar small { color: var(--ink-soft); font-weight: 700; }
+ 
+ .breath-wrap { display: grid; place-items: center; height: 260px; }
+ .breath {
+-  width: 220px; height: 220px; border-radius: 50%; display: grid; place-items: center; border: 3px solid var(--ink);
+-  background: radial-gradient(circle at 35% 30%, var(--sky), var(--lavender)); color: #3B2A4A;
+-  font: 800 1.6rem var(--font-display), sans-serif; transition-property: transform; transition-timing-function: ease-in-out;
+-}
+-@media (prefers-reduced-motion: reduce) { .breath { transition: none !important; } }
+-
+-/* ---- Incremento 2: privacidad y datos ---- */
+-input[type="password"], input[type="text"], input[type="file"] {
+-  width: 100%; padding: 12px 14px; font: 400 1rem var(--font-body), sans-serif; color: var(--ink);
+-  background: var(--cream); border: 2px solid var(--ink); border-radius: var(--radius-md);
++  width: 220px; height: 220px; border-radius: 50%; display: grid; place-items: center;
++  background: radial-gradient(circle at 35% 30%, var(--celeste), var(--violet)); color: var(--on-accent);
++  box-shadow: 0 0 60px rgba(127, 216, 245, .35), inset 0 0 30px rgba(255, 255, 255, .25);
++  font: 700 1.6rem var(--font-display), sans-serif; transition-property: transform; transition-timing-function: ease-in-out;
+ }
+-.btn.ghost { background: var(--cream); color: var(--ink); }
+-.btn.danger { background: #B3261E; color: #fff; }
+-:root[data-theme="dark"] .btn.danger { background: #FFB4AB; color: #3B2A4A; }
+-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.danger { background: #FFB4AB; color: #3B2A4A; } }
+ 
+-/* ---- Incremento 3: nivel, misiones y hábitos ---- */
+-.xpbar { height: 14px; border: 2px solid var(--ink); border-radius: 999px; background: var(--cream); overflow: hidden; margin: 10px 0; }
+-.xpbar i { display: block; height: 100%; background: var(--coral); }
++/* ---- Nivel, misiones y hábitos ---- */
++.xpbar { height: 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--field); overflow: hidden; margin: 10px 0; }
++.xpbar i { display: block; height: 100%; background: var(--aurora); box-shadow: var(--glow); transition: width .7s var(--ease); }
+ .mission-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+-.mission { display: grid; grid-template-columns: 24px 1fr auto; gap: 8px; align-items: center; padding: 8px 12px; border: 2px solid var(--ink); border-radius: var(--radius-md); background: var(--cream); }
+-.mission.done { background: var(--blush); color: #3B2A4A; }
+-.mission small { font-weight: 800; }
++.mission {
++  display: grid; grid-template-columns: 24px 1fr auto; gap: 8px; align-items: center; padding: 10px 12px;
++  border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--field);
++}
++.mission-mark { color: var(--ink-soft); font-weight: 800; }
++.mission.done { border-color: var(--mint); background: rgba(142, 230, 200, .12); }
++.mission.done .mission-mark { color: var(--mint); }
++.mission small { font-weight: 800; color: var(--celeste); }
+ .habit-days { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 12px 0; }
+ .habit-days legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
+ .habit-days .choice { min-height: 44px; min-width: 44px; justify-content: center; padding: 6px 10px; }
+ .habit-dots { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; margin: 8px 0; }
+-.habit-dots span { aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--ink); background: transparent; }
++.habit-dots span { aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--line); background: transparent; }
+ .habit-dots span.rest { border-style: dashed; opacity: .5; }
+-.habit-dots span.done { background: var(--coral); }
++.habit-dots span.done { background: var(--violet); border-color: var(--violet); box-shadow: 0 0 6px rgba(183, 166, 255, .6); }
+ .history { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+-.history li { padding: 10px 12px; border: 2px solid var(--ink); border-radius: var(--radius-md); background: var(--cream); }
++.history li { padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: var(--radius-md); background: var(--field); }
++
++/* ---- Tochi ---- */
++.tochi { overflow: visible; }
++
++/* ---- Movimiento: solo si la persona no pidió reducirlo ---- */
++@media (prefers-reduced-motion: no-preference) {
++  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
++  .shell > * { animation: rise .5s var(--ease) both; }
++  .shell > :nth-child(2) { animation-delay: 50ms; } .shell > :nth-child(3) { animation-delay: 100ms; }
++  .shell > :nth-child(4) { animation-delay: 150ms; } .shell > :nth-child(5) { animation-delay: 200ms; }
++  .shell > :nth-child(n+6) { animation-delay: 250ms; }
++
++  @keyframes breathe { 50% { transform: translateY(-4px) scale(1.02); } }
++  .tochi { animation: breathe 4.5s ease-in-out infinite; transform-origin: 50% 100%; }
++  @keyframes hop { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-16px) scale(1.04); } 55% { transform: translateY(0) scale(.98); } }
++  .tochi.celebrate { animation: hop .9s ease-in-out 3; }
++  @keyframes aura { 50% { opacity: .55; transform: scale(1.06); } }
++  .tochi-aura { animation: aura 5s ease-in-out infinite; transform-origin: 100px 120px; }
++  @keyframes twinkle { 50% { opacity: .35; transform: scale(.85); } }
++  .twinkle { animation: twinkle 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
++  .twinkle.t2 { animation-delay: .8s; } .twinkle.t3 { animation-delay: 1.6s; }
++  @keyframes pop { from { transform: scale(.4) rotate(-12deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
++  .pop { animation: pop .6s cubic-bezier(.2, 1.4, .4, 1) both; transform-origin: 50% 50%; }
++  .mission.done .mission-mark { animation: pop .4s cubic-bezier(.2, 1.4, .4, 1) both; display: inline-block; }
++
++  @keyframes drift { 50% { transform: translate3d(0, 10px, 0); opacity: .85; } }
++  body::before { animation: drift 24s ease-in-out infinite; }
++  @keyframes stars { 50% { opacity: .55; } }
++  body::after { animation: stars 7s ease-in-out infinite; }
++}
++@media (prefers-reduced-motion: reduce) { .breath { transition: none !important; } }
++
++/* ---- Compañero ---- */
++.bubble {
++  margin: 4px 0 0; padding: 10px 18px; max-width: 34ch; color: var(--ink);
++  border: 1px solid var(--line-soft); border-radius: 18px; background: rgba(27, 37, 82, .6);
++}
++.bubble.up { border-color: var(--gold); font-weight: 700; box-shadow: 0 0 22px rgba(255, 214, 107, .25); }
+diff --git a/aurora/src/app/layout.tsx b/aurora/src/app/layout.tsx
+index ffd719e..c59c91a 100644
+--- a/aurora/src/app/layout.tsx
++++ b/aurora/src/app/layout.tsx
+@@ -1,10 +1,10 @@
+ import type { Metadata, Viewport } from "next";
+-import { Baloo_2, Nunito } from "next/font/google";
++import { Nunito, Zen_Maru_Gothic } from "next/font/google";
+ import "./globals.css";
+ import PwaRegister from "@/components/PwaRegister";
+ import LockGate from "@/components/LockGate";
+ 
+-const display = Baloo_2({ subsets: ["latin"], variable: "--font-display", weight: ["600", "800"] });
++const display = Zen_Maru_Gothic({ subsets: ["latin"], variable: "--font-display", weight: ["500", "700"] });
+ const body = Nunito({ subsets: ["latin"], variable: "--font-body", weight: ["400", "700"] });
+ 
+ export const metadata: Metadata = {
+@@ -14,7 +14,7 @@ export const metadata: Metadata = {
+   robots: { index: false, follow: false },
+ };
+ 
+-export const viewport: Viewport = { themeColor: "#F4978E", width: "device-width", initialScale: 1 };
++export const viewport: Viewport = { themeColor: "#0A0F2C", colorScheme: "dark", width: "device-width", initialScale: 1 };
+ 
+ export default function RootLayout({ children }: { children: React.ReactNode }) {
+   return (
+diff --git a/aurora/src/app/more/page.tsx b/aurora/src/app/more/page.tsx
+new file mode 100644
+index 0000000..dbc7388
+--- /dev/null
++++ b/aurora/src/app/more/page.tsx
+@@ -0,0 +1,30 @@
++import Link from "next/link";
++import Icon, { type IconName } from "@/components/Icon";
++import t from "@/i18n/es.json";
++
++const ENTRIES: { href: string; icon: IconName; key: keyof typeof t.more.items }[] = [
++  { href: "/calendar", icon: "calendar", key: "calendar" },
++  { href: "/streak", icon: "streak", key: "streak" },
++  { href: "/move", icon: "body", key: "move" },
++  { href: "/achievements", icon: "medal", key: "achievements" },
++  { href: "/calm", icon: "calm", key: "calm" },
++  { href: "/settings", icon: "settings", key: "settings" },
++];
++
++export default function MorePage() {
++  return (
++    <main className="shell">
++      <h1>{t.more.title}</h1>
++      <ul className="menu">
++        {ENTRIES.map((e) => (
++          <li key={e.href}>
++            <Link href={e.href}>
++              <Icon name={e.icon} />
++              <span>{t.more.items[e.key].title}<small>{t.more.items[e.key].desc}</small></span>
++            </Link>
++          </li>
++        ))}
++      </ul>
++    </main>
++  );
++}
+diff --git a/aurora/src/components/Dashboard.tsx b/aurora/src/components/Dashboard.tsx
+index 44a04e8..575f58c 100644
+--- a/aurora/src/components/Dashboard.tsx
++++ b/aurora/src/components/Dashboard.tsx
+@@ -6,6 +6,8 @@ import { useVault } from "@/lib/useVault";
+ import { tochiStage } from "@/lib/achievements";
+ import { weekdayOf } from "@/lib/routines";
+ import { useNow } from "@/lib/useNow";
++import { useLevelUp } from "@/lib/useLevelUp";
++import { pickCompanion } from "@/lib/companion";
+ import { elapsedInStreak, streakStartInstant, timeToMilestone } from "@/lib/elapsed";
+ import { formatSpan } from "@/lib/format";
+ import { LevelBar, MissionsCard, TodayHabits } from "./GameCards";
+@@ -15,17 +17,30 @@ export default function Dashboard() {
+   const { state, failed, today, stats, progress, start, toggleHabitFor } = useVault();
+   const now = useNow();
+   const [date, setDate] = useState(today);
++  const leveledUp = useLevelUp(progress?.level ?? null);
+ 
+   if (failed && !state) return <main className="shell"><p className="card" role="alert">{t.dash.error}</p></main>;
+   if (!state) return <main className="shell"><p className="muted" role="status">{t.dash.loading}</p></main>;
+ 
+   const streakStart = stats ? streakStartInstant(stats.currentStart, state.restarts) : null;
++  const todayMissions = progress?.today ?? [];
++  const companion = pickCompanion({
++    started: !!state.startDate && !!stats,
++    restartedToday: state.restarts.some((r) => r.date === today),
++    missionsDone: todayMissions.filter((m) => m.done).length,
++    missionsTotal: todayMissions.length,
++    hour: now.getHours(),
++    today,
++  });
++  const mood = leveledUp !== null ? "celebrate" : companion.mood;
++  const say = leveledUp !== null ? t.game.levelUp.replace("{n}", String(leveledUp)) : t.companion[companion.pool][companion.index];
+ 
+   return (
+     <main className="shell">
+       <section className="hero">
+-        <Mascot label={t.mascotAlt} stage={stats ? tochiStage(stats.total) : 0} />
++        <Mascot label={t.mascotAlt} stage={stats ? tochiStage(stats.total) : 0} mood={mood} />
+         <h1>{t.greeting}</h1>
++        <p className={leveledUp !== null ? "bubble up" : "bubble"} role="status">{say}</p>
+         {stats && <p className="muted">{t.stages[tochiStage(stats.total)]}</p>}
+       </section>
+ 
+diff --git a/aurora/src/components/Icon.tsx b/aurora/src/components/Icon.tsx
+new file mode 100644
+index 0000000..1efa583
+--- /dev/null
++++ b/aurora/src/components/Icon.tsx
+@@ -0,0 +1,26 @@
++// Iconos de línea propios (24×24, trazo 1.8, extremos redondeados). Decorativos: el nombre siempre va en el texto.
++const PATHS = {
++  home: <><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10v9.5h13V10" /><path d="M10 19.5v-5h4v5" /></>,
++  habits: <><circle cx="12" cy="12" r="9" /><path d="m8 12.5 3 3 5-6" /></>,
++  log: <><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z" /><path d="m14.5 6.5 3 3" /></>,
++  well: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />,
++  more: <><rect x="4" y="4" width="6" height="6" rx="1.8" /><rect x="14" y="4" width="6" height="6" rx="1.8" /><rect x="4" y="14" width="6" height="6" rx="1.8" /><rect x="14" y="14" width="6" height="6" rx="1.8" /></>,
++  calendar: <><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M4 10h16M8 3v4M16 3v4" /></>,
++  streak: <path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 1.5 1 2.5 2 2.5 0-3-1-5 1-8z" />,
++  body: <><path d="M6.5 8v8M3.5 10v4M17.5 8v8M20.5 10v4M6.5 12h11" /></>,
++  medal: <><circle cx="12" cy="9" r="5" /><path d="M8.5 13.5 7 21l5-2.5 5 2.5-1.5-7.5" /></>,
++  settings: <><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></>,
++  calm: <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" />,
++} as const;
++
++export type IconName = keyof typeof PATHS;
++export const ICON_NAMES = Object.keys(PATHS) as IconName[];
++
++export default function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
++  return (
++    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
++      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
++      {PATHS[name]}
++    </svg>
++  );
++}
+diff --git a/aurora/src/components/Mascot.tsx b/aurora/src/components/Mascot.tsx
+index 0078fd3..816c482 100644
+--- a/aurora/src/components/Mascot.tsx
++++ b/aurora/src/components/Mascot.tsx
+@@ -1,55 +1,135 @@
+-// Tochi: mascota original (gatito blanco con orejas y cola coral).
+-// Las etapas de evolución se añaden en la etapa 4.
+-type Props = { label: string; size?: number; stage?: 0 | 1 | 2 | 3 };
++// Tochi: mascota original de Aurora (gatito blanco con orejas y cola violeta), dibujada por código en SVG.
++// Este archivo es el ÚNICO sitio donde vive el personaje: si algún día se sustituye por ilustraciones definitivas,
++// basta con mantener estas props (`label`, `size`, `stage`, `mood`) y nada más de la app cambia.
++//
++//  - stage: evolución según los días de progreso (0 a 3). Nunca retrocede.
++//  - mood:  expresión del momento. "idle" normal · "happy" contento · "celebrate" celebra un logro · "calm" tranquilo.
++// Los colores son propios del personaje (no dependen del tema), así se ve igual sobre cualquier fondo.
++import { useId } from "react";
++
++export type TochiMood = "idle" | "happy" | "celebrate" | "calm";
++type Props = { label: string; size?: number; stage?: 0 | 1 | 2 | 3; mood?: TochiMood };
++
++const C = {
++  out: "#2B2358", body: "#FFFCF7", violet: "#A593F7", inner: "#F4B6DA", cheek: "#F6A9C9",
++  gold: "#FFD66B", teal: "#7FD8F5", mouth: "#8E3F73",
++} as const;
++
++/** Destello de cuatro puntas, de lados curvos. */
++const spark = (x: number, y: number, r: number) =>
++  `M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z`;
++
++export default function Mascot({ label, size = 220, stage = 0, mood = "idle" }: Props) {
++  const uid = "tochi-" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
++  const line = { stroke: C.out, strokeWidth: 3 } as const;
++  const thin = { stroke: C.out, strokeWidth: 2 } as const;
++  const wide = mood === "celebrate";
+ 
+-export default function Mascot({ label, size = 220, stage = 0 }: Props) {
+-  const line = { stroke: "var(--ink)", strokeWidth: 3 } as const;
+   return (
+-    <svg role="img" aria-label={label} width={size} height={size * 1.1} viewBox="0 0 200 220"
+-      className="tochi" strokeLinejoin="round" strokeLinecap="round">
+-      <path d="M52 190 C14 190 8 140 38 128 C52 124 54 150 66 158" fill="var(--coral)" {...line} />
+-      <ellipse cx="100" cy="168" rx="46" ry="44" fill="var(--cream-white)" {...line} />
+-      <ellipse cx="82" cy="206" rx="15" ry="9" fill="var(--cream-white)" {...line} />
+-      <ellipse cx="118" cy="206" rx="15" ry="9" fill="var(--cream-white)" {...line} />
+-      <path d="M48 78 L52 28 L90 56 Z" fill="var(--coral)" {...line} />
+-      <path d="M152 78 L148 28 L110 56 Z" fill="var(--coral)" {...line} />
+-      <path d="M57 66 L58 41 L77 55 Z" fill="var(--blush)" />
+-      <path d="M143 66 L142 41 L123 55 Z" fill="var(--blush)" />
+-      <ellipse cx="100" cy="100" rx="58" ry="48" fill="var(--cream-white)" {...line} />
+-      <path d="M92 54 Q100 46 108 54 Q104 62 100 64 Q96 62 92 54Z" fill="var(--coral)" opacity=".85" />
+-      <ellipse cx="76" cy="100" rx="11" ry="14" fill="#3B2A4A" />
+-      <ellipse cx="124" cy="100" rx="11" ry="14" fill="#3B2A4A" />
+-      <circle cx="80" cy="95" r="4.5" fill="#fff" />
+-      <circle cx="128" cy="95" r="4.5" fill="#fff" />
+-      <circle cx="73" cy="105" r="2" fill="#fff" />
+-      <circle cx="121" cy="105" r="2" fill="#fff" />
+-      <ellipse cx="58" cy="118" rx="9" ry="5.5" fill="var(--blush)" />
+-      <ellipse cx="142" cy="118" rx="9" ry="5.5" fill="var(--blush)" />
+-      <ellipse cx="100" cy="114" rx="4" ry="3" fill="var(--coral)" stroke="#3B2A4A" strokeWidth="1.5" />
+-      <path d="M100 117 L100 122 M100 122 Q93 130 87 124 M100 122 Q107 130 113 124" fill="none" stroke="#3B2A4A" strokeWidth="2.5" />
+-      <g stroke="#3B2A4A" strokeWidth="2" fill="none">
++    <svg role="img" aria-label={label} data-mood={mood} data-stage={stage} width={size} height={size * 1.1}
++      viewBox="0 0 200 220" className={wide ? "tochi celebrate" : "tochi"} strokeLinejoin="round" strokeLinecap="round">
++      <defs>
++        <radialGradient id={`${uid}-aura`} cx="50%" cy="50%" r="50%">
++          <stop offset="0" stopColor="#8B7BF2" stopOpacity={0.6 + stage * 0.08} />
++          <stop offset="0.62" stopColor="#5BC8E8" stopOpacity={0.3 + stage * 0.05} />
++          <stop offset="1" stopColor="#5BC8E8" stopOpacity="0" />
++        </radialGradient>
++        <linearGradient id={`${uid}-scarf`} x1="0" y1="0" x2="1" y2="1">
++          <stop offset="0" stopColor={C.teal} /><stop offset="1" stopColor={C.violet} />
++        </linearGradient>
++      </defs>
++
++      {/* aura y sombra */}
++      <circle className="tochi-aura" cx="100" cy="124" r={74 + stage * 8} fill={`url(#${uid}-aura)`} />
++      <ellipse cx="100" cy="214" rx="54" ry="7" fill="#02040F" opacity=".35" />
++
++      {/* cola, cuerpo y patas */}
++      <path d="M52 190 C14 190 8 140 38 128 C52 124 54 150 66 158" fill={C.violet} {...line} />
++      <ellipse cx="100" cy="168" rx="46" ry="44" fill={C.body} {...line} />
++      <ellipse cx="82" cy="206" rx="15" ry="9" fill={C.body} {...line} />
++      <ellipse cx="118" cy="206" rx="15" ry="9" fill={C.body} {...line} />
++
++      {/* orejas */}
++      <path d="M48 78 L52 28 L90 56 Z" fill={C.violet} {...line} />
++      <path d="M152 78 L148 28 L110 56 Z" fill={C.violet} {...line} />
++      <path d="M57 66 L58 41 L77 55 Z" fill={C.inner} />
++      <path d="M143 66 L142 41 L123 55 Z" fill={C.inner} />
++
++      {/* cabeza y marca de la frente (una pequeña luna) */}
++      <ellipse cx="100" cy="100" rx="58" ry="48" fill={C.body} {...line} />
++      <path d="M95 54 A8 8 0 1 0 105 54 A6 6 0 1 1 95 54Z" fill={C.violet} opacity=".9" />
++
++      {/* ojos según el ánimo */}
++      {mood === "happy" && (
++        <g fill="none" stroke={C.out} strokeWidth="4.5">
++          <path d="M65 104 Q76 88 87 104" /><path d="M113 104 Q124 88 135 104" />
++        </g>
++      )}
++      {mood === "calm" && (
++        <g fill="none" stroke={C.out} strokeWidth="4">
++          <path d="M65 99 Q76 110 87 99" /><path d="M113 99 Q124 110 135 99" />
++        </g>
++      )}
++      {(mood === "idle" || mood === "celebrate") && (
++        <g>
++          <ellipse cx="76" cy="100" rx={wide ? 12.5 : 11} ry={wide ? 16 : 14} fill={C.out} />
++          <ellipse cx="124" cy="100" rx={wide ? 12.5 : 11} ry={wide ? 16 : 14} fill={C.out} />
++          <circle cx="80" cy="95" r={wide ? 5.5 : 4.5} fill="#fff" /><circle cx="128" cy="95" r={wide ? 5.5 : 4.5} fill="#fff" />
++          <circle cx="73" cy="105" r="2.2" fill="#fff" /><circle cx="121" cy="105" r="2.2" fill="#fff" />
++          {wide && <><path d={spark(70, 92, 3.6)} fill={C.gold} /><path d={spark(118, 92, 3.6)} fill={C.gold} /></>}
++        </g>
++      )}
++
++      {/* mejillas, nariz, boca y bigotes */}
++      <ellipse cx="58" cy="118" rx={mood === "idle" ? 9 : 11} ry="6" fill={C.cheek} opacity=".9" />
++      <ellipse cx="142" cy="118" rx={mood === "idle" ? 9 : 11} ry="6" fill={C.cheek} opacity=".9" />
++      <ellipse cx="100" cy="114" rx="4" ry="3" fill={C.inner} stroke={C.out} strokeWidth="1.5" />
++      {mood === "happy" || mood === "celebrate" ? (
++        <g>
++          <path d="M100 117 L100 120" fill="none" {...thin} />
++          <path d="M89 121 Q100 138 111 121 Z" fill={C.mouth} {...thin} />
++          <path d="M94 128 Q100 133 106 128" fill={C.inner} stroke="none" />
++        </g>
++      ) : mood === "calm" ? (
++        <path d="M100 117 L100 121 M92 124 Q100 129 108 124" fill="none" {...thin} />
++      ) : (
++        <path d="M100 117 L100 122 M100 122 Q93 130 87 124 M100 122 Q107 130 113 124" fill="none" strokeWidth="2.5" stroke={C.out} />
++      )}
++      <g fill="none" stroke="#D9D2FF" strokeWidth="2" opacity=".85">
+         <path d="M44 108 L16 102 M44 114 L14 116 M44 120 L18 130" />
+         <path d="M156 108 L184 102 M156 114 L186 116 M156 120 L182 130" />
+       </g>
++
++      {/* evolución: bufanda de aurora, luna dorada y corona de estrellas */}
+       {stage >= 1 && (
+         <g>
+-          <path d="M64 142 Q100 160 136 142 L134 154 Q100 172 66 154 Z" fill="var(--lavender)" {...line} />
+-          <path d="M118 160 L127 184 L112 181 Z" fill="var(--lavender)" {...line} />
++          <path d="M64 142 Q100 160 136 142 L134 154 Q100 172 66 154 Z" fill={`url(#${uid}-scarf)`} {...line} />
++          <path d="M118 160 L127 184 L112 181 Z" fill={`url(#${uid}-scarf)`} {...line} />
+         </g>
+       )}
+       {stage >= 2 && (
+         <g>
+-          {[0, 72, 144, 216, 288].map((a) => (
+-            <circle key={a} cx={138 + 7 * Math.cos((a * Math.PI) / 180)} cy={54 + 7 * Math.sin((a * Math.PI) / 180)} r="5" fill="var(--blush)" stroke="#3B2A4A" strokeWidth="1.5" />
+-          ))}
+-          <circle cx="138" cy="54" r="4" fill="#F6D36B" stroke="#3B2A4A" strokeWidth="1.5" />
++          <path d="M139 40 A11 11 0 1 0 150 56 A9 9 0 1 1 139 40Z" fill={C.gold} stroke={C.out} strokeWidth="2" />
++          <path d={spark(155, 40, 5)} fill={C.gold} className="twinkle t2" />
+         </g>
+       )}
+       {stage >= 3 && (
+-        <g className="twinkle">
+-          <path d="M100 18 L104 28 L114 30 L106 36 L108 46 L100 40 L92 46 L94 36 L86 30 L96 28 Z" fill="#F6D36B" stroke="#3B2A4A" strokeWidth="2" />
+-          <path d="M22 62 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#F6D36B" />
+-          <path d="M178 76 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 Z" fill="#F6D36B" />
++        <g>
++          <path d={spark(100, 20, 13)} fill={C.gold} stroke={C.out} strokeWidth="2" className="twinkle" />
++          <path d={spark(70, 30, 7)} fill={C.gold} className="twinkle t2" />
++          <path d={spark(130, 30, 7)} fill={C.gold} className="twinkle t3" />
++          <path d={spark(22, 66, 8)} fill={C.teal} className="twinkle t3" />
++          <path d={spark(180, 80, 7)} fill={C.inner} className="twinkle t2" />
++        </g>
++      )}
++
++      {/* celebración: confeti de destellos */}
++      {wide && (
++        <g>
++          <path d={spark(28, 40, 9)} fill={C.gold} className="twinkle" />
++          <path d={spark(172, 36, 8)} fill={C.teal} className="twinkle t2" />
++          <path d={spark(20, 130, 7)} fill={C.inner} className="twinkle t3" />
++          <path d={spark(182, 134, 9)} fill={C.violet} className="twinkle" />
+         </g>
+       )}
+     </svg>
+diff --git a/aurora/src/components/Medal.tsx b/aurora/src/components/Medal.tsx
+index 2d9658d..db4ed64 100644
+--- a/aurora/src/components/Medal.tsx
++++ b/aurora/src/components/Medal.tsx
+@@ -1,16 +1,21 @@
+ type Props = { glyph: string; earned: boolean };
+ 
+ // Medalla decorativa: el nombre y el estado se leen en el texto de la tarjeta.
++// Colores propios (independientes del tema): oro con cintas de aurora cuando está ganada; contorno tenue si no.
++const OUT = "#2B2358";
++
+ export default function Medal({ glyph, earned }: Props) {
+   const size = glyph.length >= 3 ? 24 : glyph.length === 2 ? 30 : 36;
++  const off = "#6E7BC4";
+   return (
+-    <svg width="84" height="100" viewBox="0 0 100 120" aria-hidden="true" className={earned ? "medal-svg pop" : "medal-svg"}>
+-      <path d="M32 78 L22 116 L40 108 L50 118 L50 80 Z" fill={earned ? "var(--coral)" : "var(--cream)"} stroke="var(--ink)" strokeWidth="3" strokeLinejoin="round" />
+-      <path d="M68 78 L78 116 L60 108 L50 118 L50 80 Z" fill={earned ? "var(--lavender)" : "var(--cream)"} stroke="var(--ink)" strokeWidth="3" strokeLinejoin="round" />
+-      <circle cx="50" cy="48" r="38" fill={earned ? "#F6D36B" : "var(--cream)"} stroke="var(--ink)" strokeWidth="3" strokeDasharray={earned ? undefined : "6 6"} />
+-      <circle cx="50" cy="48" r="29" fill="none" stroke={earned ? "#3B2A4A" : "var(--ink-soft)"} strokeWidth="2" opacity={earned ? 0.5 : 0.6} />
++    <svg width="84" height="100" viewBox="0 0 100 120" aria-hidden="true" className={earned ? "medal-svg pop" : "medal-svg"}
++      strokeLinejoin="round">
++      <path d="M32 78 L22 116 L40 108 L50 118 L50 80 Z" fill={earned ? "#7FD8F5" : "#0C1233"} stroke={earned ? OUT : off} strokeWidth="3" />
++      <path d="M68 78 L78 116 L60 108 L50 118 L50 80 Z" fill={earned ? "#A593F7" : "#0C1233"} stroke={earned ? OUT : off} strokeWidth="3" />
++      <circle cx="50" cy="48" r="38" fill={earned ? "#FFD66B" : "#0C1233"} stroke={earned ? OUT : off} strokeWidth="3" strokeDasharray={earned ? undefined : "6 6"} />
++      <circle cx="50" cy="48" r="29" fill="none" stroke={earned ? OUT : off} strokeWidth="2" opacity={earned ? 0.5 : 0.6} />
+       <text x="50" y="48" textAnchor="middle" dominantBaseline="central" fontSize={size} fontWeight="800"
+-        fill={earned ? "#3B2A4A" : "var(--ink-soft)"} style={{ fontFamily: "var(--font-display), sans-serif" }}>
++        fill={earned ? OUT : "#B3BBE8"} style={{ fontFamily: "var(--font-display), sans-serif" }}>
+         {glyph}
+       </text>
+     </svg>
+diff --git a/aurora/src/components/Nav.tsx b/aurora/src/components/Nav.tsx
+index 91a494d..6455646 100644
+--- a/aurora/src/components/Nav.tsx
++++ b/aurora/src/components/Nav.tsx
+@@ -1,26 +1,31 @@
+ "use client";
+ import Link from "next/link";
+ import { usePathname } from "next/navigation";
++import Icon, { type IconName } from "./Icon";
+ import t from "@/i18n/es.json";
+ 
+-const ITEMS = [
+-  { href: "/", label: t.nav.home },
+-  { href: "/log", label: t.nav.log },
+-  { href: "/calendar", label: t.nav.calendar },
+-  { href: "/move", label: t.nav.move },
+-  { href: "/wellbeing", label: t.nav.well },
+-  { href: "/achievements", label: t.nav.achievements },
++const ITEMS: { href: string; label: string; icon: IconName; also?: string[] }[] = [
++  { href: "/", label: t.nav.home, icon: "home" },
++  { href: "/habits", label: t.nav.habits, icon: "habits" },
++  { href: "/log", label: t.nav.log, icon: "log" },
++  { href: "/wellbeing", label: t.nav.well, icon: "well" },
++  // "Más" también se marca como actual en las pantallas que cuelgan de él.
++  { href: "/more", label: t.nav.more, icon: "more", also: ["/calendar", "/streak", "/move", "/achievements", "/settings", "/calm"] },
+ ];
+ 
+ export default function Nav() {
+   const path = usePathname();
+   return (
+     <nav className="nav" aria-label="Principal">
+-      {ITEMS.map((i) => (
+-        <Link key={i.href} href={i.href} aria-current={path === i.href ? "page" : undefined}>
+-          {i.label}
+-        </Link>
+-      ))}
++      {ITEMS.map((i) => {
++        const current = path === i.href || (i.also?.includes(path ?? "") ?? false);
++        return (
++          <Link key={i.href} href={i.href} aria-current={current ? "page" : undefined}>
++            <Icon name={i.icon} />
++            {i.label}
++          </Link>
++        );
++      })}
+     </nav>
+   );
+ }
+diff --git a/aurora/src/components/identity.ui.test.tsx b/aurora/src/components/identity.ui.test.tsx
+new file mode 100644
+index 0000000..088cb14
+--- /dev/null
++++ b/aurora/src/components/identity.ui.test.tsx
+@@ -0,0 +1,137 @@
++/** @jest-environment jest-fixed-jsdom */
++import "fake-indexeddb/auto";
++import { act, render, screen, waitFor, within } from "@testing-library/react";
++import userEvent from "@testing-library/user-event";
++import Mascot from "./Mascot";
++import Icon, { ICON_NAMES } from "./Icon";
++import Nav from "./Nav";
++import Dashboard from "./Dashboard";
++import MorePage from "@/app/more/page";
++import { addDays, toDateKey } from "@/lib/dates";
++import { emptyState } from "@/lib/state";
++import { saveState, wipeAll } from "@/lib/vault";
++import t from "@/i18n/es.json";
++
++let mockPath = "/";
++jest.mock("next/navigation", () => ({ usePathname: () => mockPath }));
++jest.setTimeout(30_000);
++afterEach(async () => { await wipeAll(); });
++
++const TODAY = toDateKey(new Date());
++
++describe("Tochi", () => {
++  it("expone su texto alternativo y su estado visual", () => {
++    render(<Mascot label="Tochi" stage={2} mood="happy" />);
++    const img = screen.getByRole("img", { name: "Tochi" });
++    expect(img).toHaveAttribute("data-mood", "happy");
++    expect(img).toHaveAttribute("data-stage", "2");
++  });
++  it("celebrar añade la clase de salto; los demás ánimos no", () => {
++    const { rerender } = render(<Mascot label="T" mood="celebrate" />);
++    expect(screen.getByRole("img")).toHaveClass("celebrate");
++    rerender(<Mascot label="T" mood="calm" />);
++    expect(screen.getByRole("img")).not.toHaveClass("celebrate");
++  });
++  it("cada etapa añade un accesorio y nunca quita el anterior", () => {
++    const parts = ([0, 1, 2, 3] as const).map((s) => {
++      const { container, unmount } = render(<Mascot label="T" stage={s} />);
++      const n = container.querySelectorAll("path, ellipse, circle").length;
++      unmount();
++      return n;
++    });
++    expect(parts[1]).toBeGreaterThan(parts[0]);
++    expect(parts[2]).toBeGreaterThan(parts[1]);
++    expect(parts[3]).toBeGreaterThan(parts[2]);
++  });
++  it("dos Tochi en la misma pantalla no comparten los ids de sus degradados", () => {
++    const { container } = render(<><Mascot label="A" stage={1} /><Mascot label="B" stage={1} /></>);
++    const ids = Array.from(container.querySelectorAll("defs [id]")).map((e) => e.id);
++    expect(ids.length).toBe(4);
++    expect(new Set(ids).size).toBe(4);
++    for (const id of ids) expect(id).toMatch(/^[a-zA-Z0-9_-]+$/);
++  });
++});
++
++describe("Iconos", () => {
++  it.each(ICON_NAMES)("%s es decorativo (oculto para lectores de pantalla)", (name) => {
++    const { container } = render(<Icon name={name} />);
++    const svg = container.querySelector("svg")!;
++    expect(svg).toHaveAttribute("aria-hidden", "true");
++    expect(svg.querySelectorAll("path, circle, rect").length).toBeGreaterThan(0);
++  });
++});
++
++describe("Navegación", () => {
++  it("5 destinos con nombre accesible", () => {
++    render(<Nav />);
++    const nav = screen.getByRole("navigation", { name: "Principal" });
++    expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual([t.nav.home, t.nav.habits, t.nav.log, t.nav.well, t.nav.more]);
++  });
++  it.each([
++    ["/", t.nav.home], ["/habits", t.nav.habits], ["/log", t.nav.log], ["/wellbeing", t.nav.well],
++    ["/more", t.nav.more], ["/streak", t.nav.more], ["/calendar", t.nav.more], ["/settings", t.nav.more], ["/achievements", t.nav.more], ["/calm", t.nav.more], ["/move", t.nav.more],
++  ])("en %s marca como actual: %s", (path, label) => {
++    mockPath = path;
++    render(<Nav />);
++    const current = screen.getAllByRole("link").filter((a) => a.getAttribute("aria-current") === "page");
++    expect(current.map((a) => a.textContent)).toEqual([label]);
++  });
++});
++
++describe("Página Más", () => {
++  it("da acceso a todo lo que no está en la barra", () => {
++    render(<MorePage />);
++    const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href"));
++    expect(hrefs).toEqual(["/calendar", "/streak", "/move", "/achievements", "/calm", "/settings"]);
++  });
++  it("toda ruta de la app es alcanzable desde la barra o desde Más", () => {
++    mockPath = "/";
++    render(<><Nav /><MorePage /></>);
++    const reach = new Set(screen.getAllByRole("link").map((a) => a.getAttribute("href")));
++    for (const route of ["/", "/habits", "/log", "/wellbeing", "/calendar", "/streak", "/move", "/achievements", "/calm", "/settings"]) expect(reach).toContain(route);
++  });
++});
++
++describe("Compañero en el panel", () => {
++  const started = (over = {}) => ({ ...emptyState(), startDate: addDays(TODAY, -11), ...over });
++
++  it("sin empezar: da la bienvenida con Tochi en reposo", async () => {
++    render(<Dashboard />);
++    const tochi = await screen.findByRole("img", { name: t.mascotAlt });
++    expect(tochi).toHaveAttribute("data-mood", "idle");
++    const messages = screen.getAllByRole("status").map((e) => e.textContent ?? "");
++    expect(messages.some((m) => t.companion.welcome.includes(m))).toBe(true);
++  });
++
++  it("con las 3 misiones del día hechas, Tochi está contento", async () => {
++    await saveState(started({ well: { [TODAY]: { habits: ["water"], mood: 4, moved: true } } }));
++    render(<Dashboard />);
++    await screen.findByRole("heading", { name: /Nivel \d+/ });
++    expect(screen.getByRole("img", { name: t.mascotAlt })).toHaveAttribute("data-mood", "happy");
++  });
++
++  it("al reiniciar la racha hoy, Tochi acompaña con calma", async () => {
++    await saveState(started({ restarts: [{ date: TODAY }] }));
++    render(<Dashboard />);
++    await screen.findByRole("heading", { name: /Nivel \d+/ });
++    expect(screen.getByRole("img", { name: t.mascotAlt })).toHaveAttribute("data-mood", "calm");
++  });
++
++  it("al subir de nivel mientras miras la pantalla, celebra y lo anuncia; al cargar no", async () => {
++    // 11 días de progreso = 95 XP (nivel 1). Una misión diaria suma 10 y pasa a 105 (nivel 2).
++    await saveState(started());
++    const user = userEvent.setup();
++    render(<Dashboard />);
++    await screen.findByRole("heading", { name: "Nivel 1" });
++    // Se da un instante a que React procese los efectos: si la app celebrara al cargar, se vería aquí.
++    await act(async () => { await new Promise((r) => setTimeout(r, 100)); });
++    expect(screen.getByRole("img", { name: t.mascotAlt })).not.toHaveAttribute("data-mood", "celebrate");
++    expect(screen.queryByText(/Subiste al nivel/)).not.toBeInTheDocument();
++
++    await user.click(screen.getByRole("checkbox", { name: "Beber agua" }));
++    await waitFor(() => expect(screen.getByText("¡Subiste al nivel 2!")).toBeInTheDocument());
++    expect(screen.getByText("¡Subiste al nivel 2!")).toHaveAttribute("role", "status"); // se anuncia a lectores de pantalla
++    expect(screen.getByRole("img", { name: t.mascotAlt })).toHaveAttribute("data-mood", "celebrate");
++    expect(screen.getByRole("heading", { name: "Nivel 2" })).toBeInTheDocument();
++  });
++});
+diff --git a/aurora/src/i18n/es.json b/aurora/src/i18n/es.json
+index 7291c03..8baf01c 100644
+--- a/aurora/src/i18n/es.json
++++ b/aurora/src/i18n/es.json
+@@ -13,7 +13,9 @@
+     "achievements": "Logros",
+     "move": "Cuerpo",
+     "well": "Bienestar",
+-    "settings": "Ajustes"
++    "settings": "Ajustes",
++    "habits": "Hábitos",
++    "more": "Más"
+   },
+   "mascotAlt": "Tochi, tu gatito compañero, sentado y sonriendo",
+   "dash": {
+@@ -405,7 +407,8 @@
+     "habitsToday": "Hábitos de hoy",
+     "manageHabits": "Gestionar hábitos",
+     "noHabitsToday": "Hoy no toca ningún hábito. Descansa.",
+-    "noHabits": "Todavía no tienes hábitos. Crea el primero."
++    "noHabits": "Todavía no tienes hábitos. Crea el primero.",
++    "levelUp": "¡Subiste al nivel {n}!"
+   },
+   "habits": {
+     "title": "Mis hábitos",
+@@ -485,5 +488,62 @@
+     "btn": "Empezar de nuevo hoy",
+     "done": "Listo. Empiezas una racha nueva hoy. Todo lo anterior sigue contigo.",
+     "err": "No se pudo guardar. No se ha cambiado nada."
++  },
++  "more": {
++    "title": "Más",
++    "items": {
++      "calendar": {
++        "title": "Calendario",
++        "desc": "Tu mes, día a día"
++      },
++      "streak": {
++        "title": "Mi racha",
++        "desc": "Tiempo, historial y nuevos comienzos"
++      },
++      "move": {
++        "title": "Cuerpo",
++        "desc": "La rutina y el movimiento de hoy"
++      },
++      "achievements": {
++        "title": "Logros",
++        "desc": "Medallas y la evolución de Tochi"
++      },
++      "calm": {
++        "title": "Un respiro",
++        "desc": "Dos minutos para calmarte"
++      },
++      "settings": {
++        "title": "Ajustes",
++        "desc": "Contraseña, copias de seguridad y borrado"
++      }
++    }
++  },
++  "companion": {
++    "welcome": [
++      "Cuando quieras, empezamos juntos.",
++      "Aquí estaré, a tu ritmo.",
++      "Un paso pequeño también es un comienzo."
++    ],
++    "restart": [
++      "Un nuevo comienzo. Aquí estoy contigo.",
++      "Hoy empieza una página nueva. Sin prisa.",
++      "Lo que construiste sigue contigo. Seguimos."
++    ],
++    "allDone": [
++      "¡Hoy lo has dado todo! Descansa con orgullo.",
++      "Misiones cumplidas. Qué bien te has cuidado hoy.",
++      "Eso es constancia. Disfruta de lo que has logrado."
++    ],
++    "evening": [
++      "Ha sido un día más. Descansa.",
++      "Respira hondo. Mañana seguimos juntos.",
++      "Gracias por cuidarte hoy. Buenas noches."
++    ],
++    "steady": [
++      "Paso a paso, sin prisa.",
++      "Estoy aquí contigo, sea cual sea el día.",
++      "Cada día cuenta, también los tranquilos.",
++      "Lo estás haciendo a tu manera, y está bien."
++    ]
+   }
+ }
+diff --git a/aurora/src/lib/companion.test.ts b/aurora/src/lib/companion.test.ts
+new file mode 100644
+index 0000000..894794a
+--- /dev/null
++++ b/aurora/src/lib/companion.test.ts
+@@ -0,0 +1,64 @@
++import { pickCompanion, POOL_SIZES, type CompanionContext, type CompanionPool } from "./companion";
++import t from "@/i18n/es.json";
++
++const base: CompanionContext = { started: true, restartedToday: false, missionsDone: 0, missionsTotal: 3, hour: 12, today: "2026-05-11" };
++
++describe("pickCompanion", () => {
++  it("prioridad: sin empezar > reinicio de hoy > misiones hechas > noche > normal", () => {
++    expect(pickCompanion({ ...base, started: false, restartedToday: true, missionsDone: 3 }).pool).toBe("welcome");
++    expect(pickCompanion({ ...base, restartedToday: true, missionsDone: 3, hour: 23 }).pool).toBe("restart");
++    expect(pickCompanion({ ...base, missionsDone: 3, hour: 23 }).pool).toBe("allDone");
++    expect(pickCompanion({ ...base, hour: 23 }).pool).toBe("evening");
++    expect(pickCompanion({ ...base, hour: 3 }).pool).toBe("evening");
++    expect(pickCompanion({ ...base, hour: 12 }).pool).toBe("steady");
++  });
++
++  it("el estado de ánimo acompaña a la situación", () => {
++    expect(pickCompanion({ ...base, missionsDone: 3 }).mood).toBe("happy");
++    expect(pickCompanion({ ...base, restartedToday: true }).mood).toBe("calm");
++    expect(pickCompanion({ ...base, hour: 22 }).mood).toBe("calm");
++    expect(pickCompanion(base).mood).toBe("idle");
++  });
++
++  it("la franja nocturna empieza a las 21:00 y termina a las 5:00", () => {
++    expect(pickCompanion({ ...base, hour: 20 }).pool).toBe("steady");
++    expect(pickCompanion({ ...base, hour: 21 }).pool).toBe("evening");
++    expect(pickCompanion({ ...base, hour: 4 }).pool).toBe("evening");
++    expect(pickCompanion({ ...base, hour: 5 }).pool).toBe("steady");
++  });
++
++  it("no hay misiones: nunca cuenta como 'todas hechas'", () => {
++    expect(pickCompanion({ ...base, missionsDone: 0, missionsTotal: 0 }).pool).toBe("steady");
++  });
++
++  it("es determinista: mismo día y situación, mismo mensaje", () => {
++    expect(pickCompanion(base)).toEqual(pickCompanion({ ...base, hour: 15 }));
++  });
++
++  it("varía entre días", () => {
++    const seen = new Set<number>();
++    for (let d = 1; d <= 28; d++) seen.add(pickCompanion({ ...base, today: `2026-05-${String(d).padStart(2, "0")}` }).index);
++    expect(seen.size).toBeGreaterThan(1);
++  });
++});
++
++describe("mensajes", () => {
++  const pools = Object.keys(POOL_SIZES) as CompanionPool[];
++
++  it("POOL_SIZES coincide con es.json y todo índice posible existe", () => {
++    for (const p of pools) {
++      expect(t.companion[p]).toHaveLength(POOL_SIZES[p]);
++      for (let d = 1; d <= 31; d++) {
++        const { index } = pickCompanion({ ...base, started: p !== "welcome", restartedToday: p === "restart", missionsDone: p === "allDone" ? 3 : 0, hour: p === "evening" ? 22 : 12, today: `2026-03-${String(d).padStart(2, "0")}` });
++        expect(t.companion[p][index]).toBeTruthy();
++      }
++    }
++  });
++
++  it("el tono nunca culpabiliza, amenaza ni compara", () => {
++    const banned = /(culpa|fallast|fracas|d[eé]bil|verg[uü]enza|decepcion|perezos|p[eé]rdida de tiempo|otra vez|no has|deber[ií]as|tienes que|de nuevo no|nunca|siempre)/i;
++    const all = pools.flatMap((p) => t.companion[p]);
++    expect(all.length).toBeGreaterThan(10);
++    for (const msg of all) expect(msg).not.toMatch(banned);
++  });
++});
+diff --git a/aurora/src/lib/companion.ts b/aurora/src/lib/companion.ts
+new file mode 100644
+index 0000000..a25d938
+--- /dev/null
++++ b/aurora/src/lib/companion.ts
+@@ -0,0 +1,32 @@
++// El compañero (Tochi) elige qué decir y cómo se siente según lo que pasa. Reglas fijas y deterministas:
++// mismo día + misma situación = mismo mensaje (no cambia al recargar). Nunca se culpa ni se compara.
++import type { TochiMood } from "@/components/Mascot";
++
++export type CompanionPool = "welcome" | "restart" | "allDone" | "evening" | "steady";
++export type CompanionContext = {
++  started: boolean;
++  restartedToday: boolean;
++  missionsDone: number;
++  missionsTotal: number;
++  /** Hora local, 0-23. */
++  hour: number;
++  /** Fecha de hoy "YYYY-MM-DD" (semilla de la elección). */
++  today: string;
++};
++export type Companion = { pool: CompanionPool; index: number; mood: TochiMood };
++
++/** Cuántos mensajes hay en cada grupo (debe coincidir con es.json; hay una prueba que lo comprueba). */
++export const POOL_SIZES: Record<CompanionPool, number> = { welcome: 3, restart: 3, allDone: 3, evening: 3, steady: 4 };
++
++const hash = (s: string) => Array.from(s).reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
++
++export function pickCompanion(ctx: CompanionContext): Companion {
++  let pool: CompanionPool;
++  let mood: TochiMood;
++  if (!ctx.started) { pool = "welcome"; mood = "idle"; }
++  else if (ctx.restartedToday) { pool = "restart"; mood = "calm"; }
++  else if (ctx.missionsTotal > 0 && ctx.missionsDone >= ctx.missionsTotal) { pool = "allDone"; mood = "happy"; }
++  else if (ctx.hour >= 21 || ctx.hour < 5) { pool = "evening"; mood = "calm"; }
++  else { pool = "steady"; mood = "idle"; }
++  return { pool, index: hash(`${ctx.today}|${pool}`) % POOL_SIZES[pool], mood };
++}
+diff --git a/aurora/src/lib/theme.test.ts b/aurora/src/lib/theme.test.ts
+new file mode 100644
+index 0000000..e8494a3
+--- /dev/null
++++ b/aurora/src/lib/theme.test.ts
+@@ -0,0 +1,85 @@
++// Guardián del tema: lee globals.css y comprueba contraste (WCAG AA) y que no falte ninguna variable.
++import { readdirSync, readFileSync, statSync } from "node:fs";
++import { join } from "node:path";
++
++const SRC = join(__dirname, "..");
++const css = readFileSync(join(SRC, "app", "globals.css"), "utf8");
++const rootBlock = /:root\s*\{([\s\S]*?)\n\}/.exec(css)![1];
++const tokens: Record<string, string> = {};
++for (const m of rootBlock.matchAll(/--([a-z-]+):\s*([^;]+);/g)) tokens[m[1]] = m[2].trim();
++
++const hex = (name: string): string => {
++  const v = tokens[name];
++  if (!v || !/^#[0-9a-f]{6}$/i.test(v)) throw new Error(`El token --${name} no es un color #RRGGBB (${v})`);
++  return v;
++};
++const lum = (h: string) => {
++  const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
++  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
++};
++const ratio = (a: string, b: string) => {
++  const [x, y] = [lum(hex(a)), lum(hex(b))];
++  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
++};
++
++// [primer plano, fondo, mínimo, descripción]. 4.5 = texto normal AA; 3 = texto grande y componentes de interfaz.
++const PAIRS: [string, string, number, string][] = [
++  ["ink", "bg", 4.5, "texto sobre el fondo"],
++  ["ink", "surface", 4.5, "texto sobre tarjeta"],
++  ["ink", "raised", 4.5, "texto sobre tarjeta elevada"],
++  ["ink", "field", 4.5, "texto en campos"],
++  ["ink-soft", "bg", 4.5, "texto secundario sobre el fondo"],
++  ["ink-soft", "surface", 4.5, "texto secundario sobre tarjeta"],
++  ["ink-soft", "raised", 4.5, "texto secundario sobre tarjeta elevada"],
++  ["ink-soft", "field", 4.5, "texto secundario y marcadores en campos"],
++  ["line", "surface", 3, "borde de controles sobre tarjeta"],
++  ["line", "raised", 3, "borde de controles sobre tarjeta elevada"],
++  ["on-accent", "violet", 4.5, "texto del botón (extremo violeta)"],
++  ["on-accent", "celeste", 4.5, "texto del botón (extremo celeste)"],
++  ["on-accent", "hl", 4.5, "texto sobre resaltado"],
++  ["on-accent", "mint", 4.5, "texto sobre días de progreso"],
++  ["on-accent", "pink", 4.5, "texto sobre días de tropiezo"],
++  ["on-accent", "err", 4.5, "texto del botón de borrar"],
++  ["violet", "surface", 3, "número de racha / acento sobre tarjeta"],
++  ["celeste", "bg", 4.5, "enlaces sobre el fondo"],
++  ["celeste", "surface", 4.5, "enlaces sobre tarjeta"],
++  ["mint", "surface", 4.5, "mensajes correctos"],
++  ["err", "surface", 4.5, "mensajes de error"],
++  ["focus", "surface", 3, "anillo de foco sobre tarjeta"],
++  ["focus", "bg", 3, "anillo de foco sobre el fondo"],
++  ["violet", "field", 3, "barra de XP sobre su pista"],
++];
++
++describe("tema noche/aurora", () => {
++  it.each(PAIRS)("%s sobre %s ≥ %s:1 (%s)", (fg, bg, min) => {
++    expect(ratio(fg, bg)).toBeGreaterThanOrEqual(min);
++  });
++
++  it("no usa variables sin definir", () => {
++    const FROM_NEXT_FONT = new Set(["font-display", "font-body"]);
++    const defined = new Set([...Object.keys(tokens), ...FROM_NEXT_FONT]);
++    const files: string[] = [];
++    const walk = (dir: string) => {
++      for (const f of readdirSync(dir)) {
++        const p = join(dir, f);
++        if (statSync(p).isDirectory()) walk(p);
++        else if (/\.(css|tsx)$/.test(f) && !/\.test\./.test(f)) files.push(p);
++      }
++    };
++    walk(SRC);
++    const missing: string[] = [];
++    for (const f of files) {
++      for (const m of readFileSync(f, "utf8").matchAll(/var\(--([a-z0-9-]+)/g)) {
++        if (!defined.has(m[1])) missing.push(`${f.replace(SRC, "src")}: --${m[1]}`);
++      }
++    }
++    expect(missing).toEqual([]);
++  });
++
++  it("respeta a quien prefiere menos movimiento", () => {
++    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)/);
++    // Ninguna animación fuera de ese bloque (salvo transiciones puntuales).
++    const outside = css.replace(/@media \(prefers-reduced-motion: no-preference\)\s*\{[\s\S]*?\n\}\n/, "");
++    expect(outside).not.toMatch(/animation\s*:/);
++  });
++});
+diff --git a/aurora/src/lib/useLevelUp.ts b/aurora/src/lib/useLevelUp.ts
+new file mode 100644
+index 0000000..0542572
+--- /dev/null
++++ b/aurora/src/lib/useLevelUp.ts
+@@ -0,0 +1,24 @@
++"use client";
++import { useEffect, useRef, useState } from "react";
++
++/**
++ * Devuelve el nuevo nivel durante unos segundos cuando el nivel SUBE mientras la pantalla está abierta;
++ * si no, null. No celebra al cargar la app (el primer valor solo se recuerda).
++ */
++export function useLevelUp(level: number | null, holdMs = 4000): number | null {
++  const prev = useRef<number | null>(null);
++  const [up, setUp] = useState<number | null>(null);
++
++  useEffect(() => {
++    if (level === null) return;
++    const before = prev.current;
++    prev.current = level;
++    if (before !== null && level > before) {
++      setUp(level);
++      const id = setTimeout(() => setUp(null), holdMs);
++      return () => clearTimeout(id);
++    }
++  }, [level, holdMs]);
++
++  return up;
++}
+-- 
+2.43.0
+
